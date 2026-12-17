@@ -1,0 +1,65 @@
+name: Read-only encrypted Sim-Worx htdocs backup
+on:
+  push:
+    branches: [backup-htdocs-20261217]
+    paths: ['.github/workflows/backup-live-htdocs-20261217.yml']
+permissions: {}
+jobs:
+  backup:
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    steps:
+      - name: Install FTPS client
+        run: sudo apt-get -qq update && sudo apt-get -qq install lftp
+      - name: Download live htdocs and encrypt without exposing files
+        shell: bash
+        env:
+          FTP_HOST: ${{ secrets.FTP_HOST }}
+          FTP_USERNAME: ${{ secrets.FTP_USERNAME }}
+          LFTP_PASSWORD: ${{ secrets.FTP_PASSWORD }}
+        run: |
+          set -euo pipefail
+          umask 077
+          : "${FTP_USERNAME:?Missing configured FTP user}"
+          : "${LFTP_PASSWORD:?Missing configured FTP password}"
+          : "${FTP_HOST:=ftp.fasthosts.co.uk}"
+          cd "$RUNNER_TEMP"
+          mkdir htdocs backup-output
+          curl -fsSLo recipient.pem 'https://raw.githubusercontent.com/XYNTRAMARK/simworx/510f2d4633d30ca55815161f41770b600856e4fc/ops/htdocs-rollback-recipient.pem'
+          echo '4d0834e9704c2c1cef03dd740febf37208624809bceb8dd245724b74349e9c0f  recipient.pem' | sha256sum --check --status
+          if ! lftp --env-password -u "$FTP_USERNAME" "$FTP_HOST" >ftp-private.log 2>&1 <<'FTP'
+          set cmd:fail-exit yes
+          set net:timeout 35s
+          set net:max-retries 2
+          set ssl:verify-certificate yes
+          set ftp:ssl-force yes
+          set ftp:ssl-protect-data yes
+          set ftp:use-mlsd no
+          set ftp:list-options -a
+          cd /htdocs/
+          mirror --scan-all-first --parallel=4 --max-errors=1 . htdocs
+          bye
+          FTP
+          then
+            if grep -qiE 'certificate|TLS|SSL' ftp-private.log; then echo 'FTPS TLS verification or negotiation failed';
+            elif grep -qiE '530|not logged in' ftp-private.log; then echo 'FTPS authentication rejected';
+            elif grep -qiE '550|not found|permission denied' ftp-private.log; then echo 'FTPS listing, path or access failure';
+            else echo 'FTPS backup failed'; fi
+            exit 1
+          fi
+          test -s htdocs/index.html && test -s htdocs/contact.html && test -f htdocs/contact-submit.php && test -d htdocs/assets || { echo 'Expected live files not returned; wrong or incomplete root'; exit 1; }
+          test -f htdocs/.htaccess || { echo 'Hidden root .htaccess not visible; backup not verified'; exit 1; }
+          curl -fsSL --max-time 30 'https://www.sim-worx.com/' -o public-index.html
+          cmp -s public-index.html htdocs/index.html || { echo 'Live home and FTP index differ; confirm origin before proceeding'; exit 1; }
+          (cd htdocs && find . -type f -print0 | LC_ALL=C sort -z | xargs -0 sha256sum) > SHA256SUMS
+          printf 'Downloaded regular files: '; wc -l < SHA256SUMS
+          tar -cf - htdocs SHA256SUMS | gzip -1 | openssl cms -encrypt -binary -stream -aes-256-gcm -outform DER -out backup-output/htdocs.tar.gz.cms recipient.pem
+          (cd backup-output && sha256sum htdocs.tar.gz.cms > ENCRYPTED-SHA256)
+      - name: Save encrypted recovery archive only
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: simworx-htdocs-encrypted-rollback
+          path: ${{ runner.temp }}/backup-output/
+          if-no-files-found: error
+          compression-level: 0
+          retention-days: 7

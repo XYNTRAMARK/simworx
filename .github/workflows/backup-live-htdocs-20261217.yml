@@ -37,14 +37,17 @@ jobs:
           set ftp:use-mlsd no
           set ftp:list-options -a
           cd /htdocs/
-          mirror --scan-all-first --parallel=4 --max-errors=1 . htdocs
+          mirror --parallel=1 --max-errors=1 . htdocs
           bye
           FTP
           then
             if grep -qiE 'certificate|TLS|SSL' ftp-private.log; then echo 'FTPS TLS verification or negotiation failed';
             elif grep -qiE '530|not logged in' ftp-private.log; then echo 'FTPS authentication rejected';
             elif grep -qiE '550|not found|permission denied' ftp-private.log; then echo 'FTPS listing, path or access failure';
-            else echo 'FTPS backup failed'; fi
+            elif grep -qiE 'timed out|timeout|connection refused|connection reset|network is unreachable' ftp-private.log; then echo 'FTPS connection or data transfer timed out';
+            elif grep -qiE 'unknown command|invalid option|no such variable|unrecognized' ftp-private.log; then echo 'FTPS client configuration error';
+            else echo 'FTPS failed; an encrypted diagnostic is included'; fi
+            openssl cms -encrypt -binary -stream -aes-256-gcm -in ftp-private.log -outform DER -out backup-output/ftp-diagnostic.cms recipient.pem
             exit 1
           fi
           test -s htdocs/index.html && test -s htdocs/contact.html && test -f htdocs/contact-submit.php && test -d htdocs/assets || { echo 'Expected live files not returned; wrong or incomplete root'; exit 1; }
@@ -55,7 +58,8 @@ jobs:
           printf 'Downloaded regular files: '; wc -l < SHA256SUMS
           tar -cf - htdocs SHA256SUMS | gzip -1 | openssl cms -encrypt -binary -stream -aes-256-gcm -outform DER -out backup-output/htdocs.tar.gz.cms recipient.pem
           (cd backup-output && sha256sum htdocs.tar.gz.cms > ENCRYPTED-SHA256)
-      - name: Save encrypted recovery archive only
+      - name: Save encrypted recovery archive or encrypted diagnostic only
+        if: always() && !cancelled()
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         with:
           name: simworx-htdocs-encrypted-rollback

@@ -1,0 +1,36 @@
+name: Restore verified pre-release Sim-Worx website
+on:
+  push:
+    branches: [restore-live-site-20261217]
+    paths: ['.github/workflows/restore-live-site-20261217.yml']
+permissions: {}
+concurrency:
+  group: simworx-public-native-release-20261217
+  cancel-in-progress: false
+jobs:
+  restore:
+    if: github.repository == 'XYNTRAMARK/simworx' && github.ref == 'refs/heads/restore-live-site-20261217'
+    runs-on: ubuntu-latest
+    timeout-minutes: 18
+    steps:
+      - name: Verify the rollback package from the pre-release FTP backup
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p parts work
+          for n in 00 01 02 03; do
+            curl -fsS --retry 2 --max-time 25 -o "parts/part-$n" "https://raw.githubusercontent.com/XYNTRAMARK/simworx/$GITHUB_SHA/ops/native-restore-20261217/part-$n"
+          done
+          cat parts/part-* > restore.zip
+          echo '121fa9f32c8a5ba85b8915cf6038c037e25b49376ee6b5fed1ec4a1e2801c856  restore.zip' | sha256sum -c
+          python3 -m zipfile -e restore.zip work
+      - name: Restore only the files touched by the release and verify the live site
+        shell: bash
+        env:
+          FTP_HOST: ${{ secrets.FTP_HOST }}
+          FTP_USERNAME: ${{ secrets.FTP_USERNAME }}
+          FTP_PASSWORD: ${{ secrets.FTP_PASSWORD }}
+        run: |
+          set -euo pipefail
+          cd work
+          python3 restore.py

@@ -2,7 +2,33 @@
 
 <html lang="en"><head><meta charset="utf-8"/><meta content="width=device-width,initial-scale=1" name="viewport"/><meta name="frames-build" content="3d-v3"><title>A320 Supershort Configurator | SIMWORX</title><link href="assets/css/global-footer.css" rel="stylesheet"/><link href="assets/css/swx-fr-e190d5f35020e4d4.css" rel="stylesheet"/>
 <script id="simworx-intelligence-tracking" defer src="/assets/js/simworx-intelligence-bootstrap-v1.js"></script>
-<link rel="stylesheet" href="/assets/css/global-header-approved.css?v=approved-menu-20261111"><link rel="canonical" href="https://www.sim-worx.com/a320-supershort.html"/></head><body><header class="global-header">
+<link rel="stylesheet" href="/assets/css/global-header-approved.css?v=approved-menu-20261111"><link rel="canonical" href="https://www.sim-worx.com/a320-supershort.html"/><style>html,body{overflow-x:clip}
+body .global-header{position:relative}
+.bar{z-index:10}
+main.fullBuild .gallery{position:sticky;top:100px;align-self:start;z-index:2;background:#f4f6f8;max-height:calc(100dvh - 110px);overflow:auto;scrollbar-width:thin}
+.fullBuild #disclaimer{font-size:12px;line-height:1.35;margin:5px 0}
+.fullBuild #studio:has(#accessFeature) #model{height:clamp(170px,min(37vw,100dvh - 345px),485px)}
+@media(max-width:850px){
+ main.fullBuild .gallery{top:72px;padding:5px 0 4px;box-shadow:0 6px 6px -6px #172a4455;max-height:min(55dvh,100dvh - 230px)}
+ .fullBuild #model,.fullBuild #studio:has(#accessFeature) #model{height:clamp(128px,calc(54dvh - 175px),310px)}
+ .fullBuild #photos .photo{height:clamp(125px,calc(54dvh - 180px),310px)}
+ .fullBuild #tools,.fullBuild #viewSwitch{margin:0 0 4px;gap:3px}
+ .fullBuild #tools{margin:4px 0 0}
+ .fullBuild #tools button,.fullBuild #viewSwitch button{min-height:34px}
+ .fullBuild #disclaimer{font-size:11px;margin:3px 0 0}
+ .fullBuild #accessFeature:not([hidden]){margin-top:4px;padding:4px 8px}
+ .fullBuild #accessFeature p{display:none}
+ .fullBuild #accessFeature #slideLeft{min-height:34px}
+ .fullBuild .choices button{scroll-margin-top:calc(55dvh + 82px)}
+}
+@media(max-height:520px) and (min-width:560px){
+ main.fullBuild{display:grid;grid-template-columns:46% minmax(0,1fr);gap:12px}
+ main.fullBuild .gallery{top:72px;max-height:calc(100dvh - 78px)}
+ .bar>div{min-height:68px;padding-block:4px}
+ .fullBuild .choices button{scroll-margin-top:78px}
+ .fullBuild #model,.fullBuild #studio:has(#accessFeature) #model{height:clamp(115px,100dvh - 265px,245px)}
+ .fullBuild #quick{grid-template-columns:1fr}
+}</style></head><body><header class="global-header">
 <div class="global-nav-shell">
 <a class="global-brand" href="/index.html"><img alt="SIMWORX Next Gen Flight Simulators" class="global-brand-image" src="/assets/images/simworx-logo-header.webp"/></a>
 <button aria-label="Open navigation" class="global-toggle" type="button">☰</button>

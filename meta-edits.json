@@ -1,0 +1,382 @@
+{
+  "a320-full-cockpit.html": {
+    "old": "8523ab342c8a92ae99ada2bce3c04553068035b6cf2d8aa427910ef4b26f2dc5",
+    "new": "2f51d8addd0d6939a056d1ac8c8e1874f82d4ded25a6d2d9d15cb7562d6ee2e1",
+    "edits": [
+      [
+        "<title>A320 Full Cockpit Configurator | SIMWORX</title>",
+        "<title>A320 Full Cockpit Shell &amp; Components | SIMWORX</title><meta name=\"description\" content=\"Build a two-seat A320 simulator in 3D. Compare the shell, base, liners, instrument panel and instructor station with individual net prices.\"/><link rel=\"canonical\" href=\"https://www.sim-worx.com/a320-full-cockpit.html\"/><meta property=\"og:title\" content=\"A320 Full Cockpit Shell &amp; Components | SIMWORX\"/><meta property=\"og:description\" content=\"Build a two-seat A320 simulator in 3D. Compare the shell, base, liners, instrument panel and instructor station with individual net prices.\"/><meta property=\"og:url\" content=\"https://www.sim-worx.com/a320-full-cockpit.html\"/><meta property=\"og:type\" content=\"website\"/><meta property=\"og:site_name\" content=\"SIMWORX\"/><meta property=\"og:image\" content=\"https://www.sim-worx.com/assets/images/frames/a320-full-cockpit.webp\"/><meta name=\"twitter:card\" content=\"summary_large_image\"/>"
+      ],
+      [
+        "=approved-menu-20261111\"><link rel=\"canonical\" href=\"https://www.sim-worx.com/a320-full-cockpit.html\"/>",
+        "=approved-menu-20261111\">"
+      ],
+      [
+        "href=\"/index.html\"",
+        "href=\"/\""
+      ]
+    ]
+  },
+  "a320-single-seat.html": {
+    "old": "5050c11072e738615e4db89dcfebe93861f7d8390d3e7440de70911c36840b23",
+    "new": "37ebf3849afed27d323b128635d6b42dc90d185f19e86122651760e5a4250b7c",
+    "edits": [
+      [
+        "<title>A320 Single Seat Configurator | SIMWORX</title>",
+        "<title>A320 Single-Seat Simulator MIP &amp; Frame | SIMWORX</title><meta name=\"description\" content=\"Configure a captain-side A320 instrument panel with optional monitors, pedestal and side boxes. Preview your selections and see net prices.\"/><link rel=\"canonical\" href=\"https://www.sim-worx.com/a320-single-seat.html\"/><meta property=\"og:title\" content=\"A320 Single-Seat Simulator MIP &amp; Frame | SIMWORX\"/><meta property=\"og:description\" content=\"Configure a captain-side A320 instrument panel with optional monitors, pedestal and side boxes. Preview your selections and see net prices.\"/><meta property=\"og:url\" content=\"https://www.sim-worx.com/a320-single-seat.html\"/><meta property=\"og:type\" content=\"website\"/><meta property=\"og:site_name\" content=\"SIMWORX\"/><meta property=\"og:image\" content=\"https://www.sim-worx.com/assets/images/frames/a320-single-seat.webp\"/><meta name=\"twitter:card\" content=\"summary_large_image\"/>"
+      ],
+      [
+        "=approved-menu-20261111\"><link rel=\"canonical\" href=\"https://www.sim-worx.com/a320-single-seat.html\"/>",
+        "=approved-menu-20261111\">"
+      ],
+      [
+        "href=\"/index.html\"",
+        "href=\"/\""
+      ]
+    ]
+  },
+  "a320-supershort.html": {
+    "old": "7a3265a0fc50829c37178d31d772908f91b8921d10ff7f208282682275b20915",
+    "new": "eb7fe4236dfe99449a9aeeb84360cc78843d20ce6f4155b86f7110e29cee547c",
+    "edits": [
+      [
+        "<title>A320 Supershort Configurator | SIMWORX</title>",
+        "<title>A320 Supershort Compact Cockpit Shell | SIMWORX</title><meta name=\"description\" content=\"Plan a compact A320 enclosure with forward overhead fixings. Compare the shell, base, LED liners and acrylic windows in 3D.\"/><link rel=\"canonical\" href=\"https://www.sim-worx.com/a320-supershort.html\"/><meta property=\"og:title\" content=\"A320 Supershort Compact Cockpit Shell | SIMWORX\"/><meta property=\"og:description\" content=\"Plan a compact A320 enclosure with forward overhead fixings. Compare the shell, base, LED liners and acrylic windows in 3D.\"/><meta property=\"og:url\" content=\"https://www.sim-worx.com/a320-supershort.html\"/><meta property=\"og:type\" content=\"website\"/><meta property=\"og:site_name\" content=\"SIMWORX\"/><meta property=\"og:image\" content=\"https://www.sim-worx.com/assets/images/frames/a320-supershort-v16.webp\"/><meta name=\"twitter:card\" content=\"summary_large_image\"/>"
+      ],
+      [
+        "=approved-menu-20261111\"><link rel=\"canonical\" href=\"https://www.sim-worx.com/a320-supershort.html\"/>",
+        "=approved-menu-20261111\">"
+      ],
+      [
+        "href=\"/index.html\"",
+        "href=\"/\""
+      ]
+    ]
+  },
+  "about.html": {
+    "old": "aa0e2cb269d3a9b4d883a0b35fbd504d071a3204ebe3dd4d9ae10e291b58161c",
+    "new": "2ffc2f85843a774aa0176443398ea17b460d2a433ff0447f356b13eecfc38602",
+    "edits": [
+      [
+        "<title>About Simworx | Specialist Simulator Solutions</title>",
+        "<title>About Simworx | Specialist Simulator Solutions</title><link rel=\"canonical\" href=\"https://www.sim-worx.com/about.html\"/>"
+      ],
+      [
+        "href=\"/index.html\"",
+        "href=\"/\""
+      ]
+    ]
+  },
+  "certification-pro.html": {
+    "old": "e9b8cf0c5620cd52a658d895213a182ec6640262128ab9693960b15cfc54b2fb",
+    "new": "be6cfdbf67f6812111d0b2dc2ab7397cebdafa71bcf7dc5a28cb4e2f1ff909e6",
+    "edits": [
+      [
+        "<title>Certification Pro | SIMWORX</title>",
+        "<title>Certification Pro | SIMWORX</title><link rel=\"canonical\" href=\"https://www.sim-worx.com/certification-pro.html\"/><meta name=\"description\" content=\"Explore Certification Pro for simulator qualification, QTG test planning, evidence capture and inspector review. Contact SIMWORX for availability.\"/>"
+      ],
+      [
+        "href=\"/index.html\"",
+        "href=\"/\""
+      ],
+      [
+        "Sample application screen. Additional screenshots can be added to this gallery as they are approved.",
+        "Sample application screen."
+      ]
+    ]
+  },
+  "contact.html": {
+    "old": "86059f1e39f6c27419316e78e26443eb678d4a7f6262a75b8f0d024022435e95",
+    "new": "ac61cce1a52e81962f02a154bff53cdf95319c705739e983d8191a1a582fa67c",
+    "edits": [
+      [
+        "<title>Contact Simworx | Spain &amp; Alabama</title>",
+        "<title>Contact Simworx | Spain &amp; Alabama</title><link rel=\"canonical\" href=\"https://www.sim-worx.com/contact.html\"/>"
+      ],
+      [
+        "href=\"/index.html\"",
+        "href=\"/\""
+      ]
+    ]
+  },
+  "cookie-notice.html": {
+    "old": "9ec1ffe518a896fab675fc9289e09daf937765017241ff774cc58c6dd74ef040",
+    "new": "ba5cedf1602f3577a2995871219c8f958df65dd2d47d3923d38752c4d4996f2c",
+    "edits": [
+      [
+        "<title>Cookie Notice | SIMWORX</title>",
+        "<title>Cookie Notice | SIMWORX</title><link rel=\"canonical\" href=\"https://www.sim-worx.com/cookie-notice.html\"/>"
+      ],
+      [
+        "href=\"/index.html\"",
+        "href=\"/\""
+      ]
+    ]
+  },
+  "custom-simulator.html": {
+    "old": "fcf53dc9491229fdb2698ea7bd1bc41054223789f6a4621d3f63aab44a7310e0",
+    "new": "fb462e1dda5d3ad98ad35bac9380feb063d9c8ccde225ad7329245229cb75fbf",
+    "edits": [
+      [
+        "<title>Custom Simulator Design | Simworx</title>",
+        "<title>Custom Simulator Design | Simworx</title><link rel=\"canonical\" href=\"https://www.sim-worx.com/custom-simulator.html\"/>"
+      ],
+      [
+        "href=\"/index.html\"",
+        "href=\"/\""
+      ]
+    ]
+  },
+  "f16-frames.html": {
+    "old": "07a3093c55f125f06de0954660b9aa34517f775782499d7f35f3e208c83b1386",
+    "new": "cd7eea93b8a4dac189c6bbe36b5ae8c0f11d4a6f6eb8ab85977b5c5ef3580736",
+    "edits": [
+      [
+        "<title>F16 Frames Configurator | SIMWORX</title>",
+        "<title>F-16 Simulator Cockpit &amp; ACES II Seat | SIMWORX</title><meta name=\"description\" content=\"Explore the sliding left console in 3D. Compare the F-16 shell, cockpit packages, ACES II seat and fully operational build.\"/><link rel=\"canonical\" href=\"https://www.sim-worx.com/f16-frames.html\"/><meta property=\"og:title\" content=\"F-16 Simulator Cockpit &amp; ACES II Seat | SIMWORX\"/><meta property=\"og:description\" content=\"Explore the sliding left console in 3D. Compare the F-16 shell, cockpit packages, ACES II seat and fully operational build.\"/><meta property=\"og:url\" content=\"https://www.sim-worx.com/f16-frames.html\"/><meta property=\"og:type\" content=\"website\"/><meta property=\"og:site_name\" content=\"SIMWORX\"/><meta property=\"og:image\" content=\"https://www.sim-worx.com/assets/images/frames/f16-frames.webp\"/><meta name=\"twitter:card\" content=\"summary_large_image\"/>"
+      ],
+      [
+        "=approved-menu-20261111\"><link rel=\"canonical\" href=\"https://www.sim-worx.com/f16-frames.html\"/>",
+        "=approved-menu-20261111\">"
+      ],
+      [
+        "href=\"/index.html\"",
+        "href=\"/\""
+      ]
+    ]
+  },
+  "frames.html": {
+    "old": "d8a47b8cb8109aeb40f08d0b2e264db2defb96d963396daed511da33d1767931",
+    "new": "d757549f4c0fd1a0698a1ef2b36a1656d51821909d0faf8ca64e75d222b64c36",
+    "edits": [
+      [
+        "<title>Cockpit Shells &amp; Frames | SIMWORX</title><meta content=\"Configure SIMWORX F16 and A320 cockpit structures and component packages.\" name=\"description\"/>",
+        "<title>A320 &amp; F-16 Simulator Cockpit Frames | SIMWORX</title><meta name=\"description\" content=\"Compare single-seat, compact and full cockpit builds. Choose components in 3D, check net prices and review delivery options.\"/><link rel=\"canonical\" href=\"https://www.sim-worx.com/frames.html\"/><meta property=\"og:title\" content=\"A320 &amp; F-16 Simulator Cockpit Frames | SIMWORX\"/><meta property=\"og:description\" content=\"Compare single-seat, compact and full cockpit builds. Choose components in 3D, check net prices and review delivery options.\"/><meta property=\"og:url\" content=\"https://www.sim-worx.com/frames.html\"/><meta property=\"og:type\" content=\"website\"/><meta property=\"og:site_name\" content=\"SIMWORX\"/><meta property=\"og:image\" content=\"https://www.sim-worx.com/assets/images/frames/components/a320-shell-painted.webp\"/><meta name=\"twitter:card\" content=\"summary_large_image\"/>"
+      ],
+      [
+        "=approved-menu-20261111\"><link rel=\"canonical\" href=\"https://www.sim-worx.com/frames.html\"/>",
+        "=approved-menu-20261111\">"
+      ],
+      [
+        "href=\"/index.html\"",
+        "href=\"/\""
+      ]
+    ]
+  },
+  "index.html": {
+    "old": "374028b8a7dfd98791082542cfde589a75c03faa6d8b286b2a0a03b9de111bab",
+    "new": "2bb344d124c110961d64f1d019de08b53cf47965089a9cb68631e745c6821e13",
+    "edits": [
+      [
+        "<title>Simworx Flight Simulation</title>",
+        "<title>Flight Simulators &amp; Cockpit Frames | SIMWORX</title><meta name=\"description\" content=\"Explore professional flight simulators, A320 and F-16 cockpit frames, visual systems and custom builds from SIMWORX in Murcia, Spain.\"/><link rel=\"canonical\" href=\"https://www.sim-worx.com/\"/><meta property=\"og:title\" content=\"Flight Simulators &amp; Cockpit Frames | SIMWORX\"/><meta property=\"og:description\" content=\"Explore professional flight simulators, A320 and F-16 cockpit frames, visual systems and custom builds from SIMWORX in Murcia, Spain.\"/><meta property=\"og:url\" content=\"https://www.sim-worx.com/\"/><meta property=\"og:type\" content=\"website\"/><meta property=\"og:site_name\" content=\"SIMWORX\"/><meta property=\"og:image\" content=\"https://www.sim-worx.com/assets/images/hero-simulator.jpg\"/><meta name=\"twitter:card\" content=\"summary_large_image\"/>"
+      ],
+      [
+        "<html><head>",
+        "<html lang=\"en\"><head>"
+      ],
+      [
+        "href=\"/index.html\"",
+        "href=\"/\""
+      ]
+    ]
+  },
+  "led-screen-configurator.html": {
+    "old": "f1a6c78230343ff14a5890c27004b882b32450f3962b6b4e204f018af77fdc15",
+    "new": "453b8b706477b5f484fb68d30b480d0d1ab4f055ce41502ba5a380b0ddb55ec4",
+    "edits": [
+      [
+        "href=\"/index.html\"",
+        "href=\"/\""
+      ]
+    ]
+  },
+  "legal-notice.html": {
+    "old": "bc3ff2fc7445b942274a2e07f90a7e9f3bd0833d380a4eadcf1720a932cffb66",
+    "new": "0e32367d81b1f4c0837a20fa47529e501c29cab5ec8ec5ac6ce7b6745d5be3f8",
+    "edits": [
+      [
+        "<title>Legal Notice | SIMWORX</title>",
+        "<title>Legal Notice | SIMWORX</title><link rel=\"canonical\" href=\"https://www.sim-worx.com/legal-notice.html\"/><meta name=\"description\" content=\"Company details, registered contact information and website terms of use for SIMWORX Flight Simulators SLU in Lorca, Murcia, Spain.\"/>"
+      ],
+      [
+        "href=\"/index.html\"",
+        "href=\"/\""
+      ]
+    ]
+  },
+  "mission-scenarios.html": {
+    "old": "2a9631898effa2d79503a58c5bcce82fb8213d7d4dc686fb861aa63462b693db",
+    "new": "0bc921c35970b84fbbf5cb196ea2df604db0f6d247ac68ba1718d674839a2a69",
+    "edits": [
+      [
+        "<title>Mission Scenarios | Simworx</title>",
+        "<title>Mission Scenarios | Simworx</title><link rel=\"canonical\" href=\"https://www.sim-worx.com/mission-scenarios.html\"/>"
+      ],
+      [
+        "href=\"/index.html\"",
+        "href=\"/\""
+      ]
+    ]
+  },
+  "mission-systems.html": {
+    "old": "3b4886efe86b5612caef794303330a464b46543e9e469d453bb05832d50308f2",
+    "new": "6fa1a0e14bae5029549d7a5733f5587d7fc5a6a10afbf443b99530d3919cf039",
+    "edits": [
+      [
+        "<title>Simworx Mission Systems | Simworx</title>",
+        "<title>Simworx Mission Systems | Simworx</title><link rel=\"canonical\" href=\"https://www.sim-worx.com/mission-systems.html\"/>"
+      ],
+      [
+        "href=\"/index.html\"",
+        "href=\"/\""
+      ]
+    ]
+  },
+  "privacy-policy.html": {
+    "old": "2a81268557175f2b04261402f3b1f4d756628acd81f5640a7603fb5e83e77b46",
+    "new": "98d0f2f6ad24d2a827040c3decb49de075defa236d7c1091c6737d1840abf1cf",
+    "edits": [
+      [
+        "<title>Privacy Notice | SIMWORX</title>",
+        "<title>Privacy Notice | SIMWORX</title><link rel=\"canonical\" href=\"https://www.sim-worx.com/privacy-policy.html\"/>"
+      ],
+      [
+        "href=\"/index.html\"",
+        "href=\"/\""
+      ]
+    ]
+  },
+  "projection-screen-configurator.html": {
+    "old": "ec1aee44ec2f565d3694a0f2ca579ba92e7cd5140e53769ecd77da084b0f9c63",
+    "new": "e21e9ac9571ac8b3ea241c093a5ab59e00bf741dce1efa44a0382aedcb2d990e",
+    "edits": [
+      [
+        "<title>Simworx Projection Planner \u00b7 Guided Room & Budget Preview</title>",
+        "<title>Simworx Projection Planner \u00b7 Guided Room & Budget Preview</title><link rel=\"canonical\" href=\"https://www.sim-worx.com/projection-screen-configurator.html\"/><meta name=\"description\" content=\"Plan a curved projection screen for your simulator. Check room dimensions, cockpit position, projector coverage and estimated cost.\"/>"
+      ],
+      [
+        "href=\"/index.html\"",
+        "href=\"/\""
+      ],
+      [
+        "const map={v25-x:'projection-x',v25-y:'projection-y',v25-z:'projection-z',v25-yaw:'projection-yaw',v25-pitch:'projection-pitch',v25-roll:'projection-roll'};",
+        "const map={'v25-x':'projection-x','v25-y':'projection-y','v25-z':'projection-z','v25-yaw':'projection-yaw','v25-pitch':'projection-pitch','v25-roll':'projection-roll'};"
+      ]
+    ]
+  },
+  "projects.html": {
+    "old": "a944b355f77b012920f58e14deafa3f9e1a86f454ae26bf41b27c34782e5f68f",
+    "new": "4f77191868fc2269c62ed5ebfd3e829e640d326bd3e5694c9ecd7189c6bbd601",
+    "edits": [
+      [
+        "<title>Previous Builds | Simworx</title>",
+        "<title>Previous Builds | Simworx</title><link rel=\"canonical\" href=\"https://www.sim-worx.com/projects.html\"/><meta name=\"description\" content=\"See completed SIMWORX builds, from A320 and DA62 flight simulators to F-16 tactical trainers and special mission systems.\"/>"
+      ],
+      [
+        "<html><head>",
+        "<html lang=\"en\"><head>"
+      ],
+      [
+        "href=\"/index.html\"",
+        "href=\"/\""
+      ]
+    ]
+  },
+  "simstarter-pro-software.html": {
+    "old": "32d0e9a1aadfa9e8c758ac1e6c604df90ad0cdbda6c98f784188bc9ea183cc87",
+    "new": "80be7ce2e141f05a3ea171172185cc6a9d896456af1acc4f689a23525fdc2cd3",
+    "edits": [
+      [
+        "<title>SimStarter Pro Software | SIMWORX</title>",
+        "<title>SimStarter Pro Software | SIMWORX</title><link rel=\"canonical\" href=\"https://www.sim-worx.com/simstarter-pro-software.html\"/><meta name=\"description\" content=\"Review SimStarter Pro features and see how to set up a 30-day trial for managing flight simulator applications and startup profiles.\"/>"
+      ],
+      [
+        "href=\"/index.html\"",
+        "href=\"/\""
+      ],
+      [
+        "Sample application screen. Additional screenshots can be added to this gallery as they are approved.",
+        "Sample application screen."
+      ]
+    ]
+  },
+  "simstarter.html": {
+    "old": "3a95ae1e13b7b525a5e00df7e1a17752c718c9d4714cb3eb5bcf49a6a759cd96",
+    "new": "cd46fd1eeb1d2c010e03528dd916a0bf58dd9262815f2a844de52b7ab52e2b3b",
+    "edits": [
+      [
+        "<title>SimStarter Pro | Simworx</title>",
+        "<title>SimStarter Pro | Simworx</title><link rel=\"canonical\" href=\"https://www.sim-worx.com/simstarter.html\"/><meta name=\"description\" content=\"Start your flight simulator software in sequence with SimStarter Pro. Organise launch profiles, applications and timing for your simulator PC.\"/>"
+      ],
+      [
+        "<html><head>",
+        "<html lang=\"en\"><head>"
+      ],
+      [
+        "href=\"/index.html\"",
+        "href=\"/\""
+      ]
+    ]
+  },
+  "simulators.html": {
+    "old": "ed38328e27c7c63897ec0a210c0b5326cdd356f1c065232115965ddb1626901b",
+    "new": "9c94de18ebc56b704602b71a0c6786d5a08df7d5a4e6c877b3309602229e7472",
+    "edits": [
+      [
+        "<title>Flight Simulators | Simworx</title>",
+        "<title>Flight Simulators | Simworx</title><link rel=\"canonical\" href=\"https://www.sim-worx.com/simulators.html\"/>"
+      ],
+      [
+        "href=\"/index.html\"",
+        "href=\"/\""
+      ]
+    ]
+  },
+  "software.html": {
+    "old": "3fbcfeffb2ebc4cfa358422db1c2713926b16c4f8d5d20495cba549e807e6d94",
+    "new": "2538a9f2160c7b081dab78b8ad70d960abdd356eac88a2fc39570ede592ddbeb",
+    "edits": [
+      [
+        "<title>Simulator Software | Simworx</title>",
+        "<title>Simulator Software | Simworx</title><link rel=\"canonical\" href=\"https://www.sim-worx.com/software.html\"/>"
+      ],
+      [
+        "href=\"/index.html\"",
+        "href=\"/\""
+      ],
+      [
+        "</main>",
+        "<nav aria-label=\"Software details\" style=\"max-width:1180px;margin:20px auto 36px;padding:0 20px;display:flex;flex-wrap:wrap;gap:24px\"><a href=\"simstarter-pro-software.html\">SimStarter Pro features and trial \u203a</a><a href=\"certification-pro.html\">Certification Pro details \u203a</a></nav></main>"
+      ]
+    ]
+  },
+  "terms-and-conditions.html": {
+    "old": "3f9120a3ff21ce3aafc4556b1c067337b09fb0d344f34235d18ae2d4da768925",
+    "new": "a0f1bfd912cb7f5558ae9ec313ec24923a8621ac3f2b759bc04c6085350b221e",
+    "edits": [
+      [
+        "<title>Terms and Conditions | SIMWORX</title>",
+        "<title>Terms and Conditions | SIMWORX</title><link rel=\"canonical\" href=\"https://www.sim-worx.com/terms-and-conditions.html\"/>"
+      ],
+      [
+        "href=\"/index.html\"",
+        "href=\"/\""
+      ]
+    ]
+  },
+  "visual-systems.html": {
+    "old": "19cdb3758d8183d01285321a69249021a2275160d57970309933954605edb93a",
+    "new": "92c17ee9ed49b6b68d035eb414927236fcbb5e59a2a57d8794e3e242ce3e2ae6",
+    "edits": [
+      [
+        "<title>Visual Systems | Simworx Flight Simulation</title>",
+        "<title>Visual Systems | Simworx Flight Simulation</title><link rel=\"canonical\" href=\"https://www.sim-worx.com/visual-systems.html\"/>"
+      ],
+      [
+        "href=\"/index.html\"",
+        "href=\"/\""
+      ]
+    ]
+  }
+}

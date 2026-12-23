@@ -2,10 +2,10 @@ from deploy import connect,get,commit,match,verify_web,sha,Path,concurrent,error
 import re
 n='index.html'
 folder='assets/swx-home-261223'
-h='b28da9950665d1febdea680c5cf9466652a0f0e963926a956d5c88f0f95a2ffc'
+h='a04b4c42202df762c1758db1a52fc1b30d08120a2299d6c251d223fce48d4733'
 new=Path('site',n).read_bytes()
-assets={p.relative_to('site').as_posix():p.read_bytes() for p in Path('site',folder).iterdir()}
-assert set(assets)=={folder+'/'+f for f in ('home.js','home.css','frame-studio.webp','simstarter.webp','a320.webp')}
+assets={folder+'/'+f:Path('site',folder,f).read_bytes() for f in ('footer.js','easa.svg','faa.svg','transport.svg')}
+assert b'class="slider"' not in new and b'footer.js' in new
 assert new.count(b'Transport Canada')==1 and b'noindex' not in new and b'global-header-approved.js' in new and b'/news.html' in new
 c=connect()
 old=get(c,n)

@@ -12,7 +12,7 @@ def group(key,title,items):
 def item(url,title,desc):
  return f'<a href="{url}">{title}<span class="menu-description">{desc}</span></a>'
 software=group('software','Custom Software',item('/mission-systems.html','Mission Systems','Integrated mission training solutions')+item('/mission-scenarios.html','Mission Scenarios','Scenario planning and simulation')+item('/software.html#custom-development','Custom Software Development','Bespoke simulator tools and workflows'))
-guides='<div class="swx-guides">Assembly Instructions<a download href="/assets/swx-menu-261223/Simworx-A320-Full-Width-MIP-Rev-B.pdf">Full Size MIP Assembly Guide<span>A320 &middot; PDF &darr; &middot; Rev B</span></a><a download href="/assets/swx-menu-261223/Simworx-A320-Full-Cockpit-Rev-A-Draft.pdf">Full Cockpit Assembly Guide<span>A320 &middot; PDF &darr; &middot; Rev A Draft</span></a></div>'
+guides='<div class="swx-guides">Assembly Instructions<a download href="/assets/swx-menu-261223/Simworx-A320-Full-Width-MIP-Rev-B.pdf">Full Size MIP Assembly Guide<span>A320 &middot; PDF &darr; &middot; Rev B</span></a><a download href="/Simworx-A320-Full-Cockpit-Rev-A-Draft.pdf">Full Cockpit Assembly Guide<span>A320 &middot; PDF &darr; &middot; Rev A Draft</span></a></div>'
 downloads=group('downloads','Downloads','<div class="swx-pending">SimStarter Download<span class="menu-description">Installer not yet available</span></div>'+guides)
 def patch(n,data):
  assert data.count(oldmenu)==1 and data.count(b'</head>')==data.count(b'</body>')==(2 if n=='projection-screen-configurator.html' else 1),n
@@ -46,7 +46,7 @@ def main():
   if n in old:changed.append(n)
   elif match(c,n,sha(new[n])):return
   commit(c,n,new[n],before.get(n));print('Installed',n)
- def web(n):verify_web('' if n=='index.html' else n,sha(new[n]))
+ def web(n):verify_web(('' if n=='index.html' else n)+'?menu-release=261223b',sha(new[n]))
  try:
   parallel(backup,list(before));close()
   print('All production originals verified against local backup')
@@ -71,4 +71,5 @@ def main():
   raise
  finally:close()
 if __name__=='__main__':main()
+
 

@@ -1,0 +1,17 @@
+.global-header .global-nav button.global-dropdown-trigger{background:transparent;cursor:pointer;margin:0;padding:0;border:0;border-bottom:2px solid transparent;width:100%;font-family:inherit;text-transform:none;letter-spacing:normal}
+.global-header .global-nav .swx-group .global-dropdown-menu{display:none}
+.global-header .global-nav .swx-group.is-open .global-dropdown-menu{display:block}
+.global-header .global-nav .swx-group.is-open button{color:#f5b400;border-bottom-color:#f5b400}
+.swx-group.is-open .global-chevron{transform:translateY(2px) rotate(225deg)}
+.global-nav .swx-guides{border-top:1px solid #303439;padding:13px 14px 5px;color:white;font-size:14px;font-weight:650;line-height:1.4}
+.global-nav .swx-guides a{margin-top:7px;padding:12px 10px 12px 14px;border:0;border-left:2px solid #f5b400;background:#161a1f;line-height:1.5}
+.global-nav .swx-guides a:hover,.global-nav .swx-guides a:focus-visible{background:#24292f}
+.global-nav .swx-guides a span{float:right;color:#f5b400;font-size:12px;font-weight:700}
+.global-nav .swx-group a:focus-visible,.global-nav .swx-group button:focus-visible{outline:2px solid #f5b400;outline-offset:-2px}
+#custom-development{scroll-margin-top:105px}
+@media(min-width:1101px){.global-nav .swx-group:last-of-type .global-dropdown-menu{right:-16px;left:auto}}
+@media(max-width:1100px){.global-header .global-nav .swx-group{width:100%}.global-header .global-nav .swx-group button.global-dropdown-trigger{min-height:46px}.global-nav .swx-guides{padding:12px}.global-nav .swx-group a{min-height:44px;box-sizing:border-box}}
+.global-nav .swx-guides a span{display:block;float:none;margin-top:3px}
+.global-nav .swx-pending{padding:13px 14px;font-weight:650;font-size:14px;line-height:1.4;color:#fff}
+.sim-page-hero>img[src$="da62-runway-26.webp"]{object-position:center 21%}
+@media(min-width:821px){.sim-page-hero>img[src$="da62-runway-26.webp"]{width:60%}.sim-page-hero>img[src$="da62-runway-26.webp"]+.sim-page-hero-overlay{background:linear-gradient(90deg,#07090b 40%,rgba(7,9,11,.86) 47%,rgba(7,9,11,.12) 65%,transparent)}}

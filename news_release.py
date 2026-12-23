@@ -35,6 +35,7 @@ def main():
  def close():
   for c in sessions:c.close()
   sessions.clear()
+  if hasattr(local,'ftp'):del local.ftp
  def backup(n):
   b=get(conn(),n)
   assert b is not None and sha(b)==before[n],n

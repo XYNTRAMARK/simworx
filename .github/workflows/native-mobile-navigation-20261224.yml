@@ -1,0 +1,146 @@
+name: Replace mobile navigation with independent native dropdowns
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/native-mobile-navigation-20261224.yml']
+permissions:
+  contents: read
+concurrency:
+  group: simworx-navigation-production
+  cancel-in-progress: false
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - name: Deploy only mobile navigation to the current live HTML
+        env:
+          FTP_HOST: ${{ secrets.FTP_HOST }}
+          FTP_USERNAME: ${{ secrets.FTP_USERNAME }}
+          FTP_PASSWORD: ${{ secrets.FTP_PASSWORD }}
+        run: |
+          python3 -u - <<'PY'
+          import ftplib, io, os, time, urllib.request, urllib.parse, xml.etree.ElementTree as ET, re
+          site='https://www.sim-worx.com'
+          css_path='/assets/swx-menu-261223/mobile-native-261224.css'
+          css=".global-header .swx-mobile-shell{display:none!important}\n@media(max-width:1100px){\n  .global-header{overflow:visible!important}\n  .global-header .global-nav,.global-header .global-toggle{display:none!important}\n  .global-header .swx-mobile-shell{display:block!important;justify-self:end;align-self:center;line-height:1.4;color:#fff}\n  .global-header .swx-mobile-shell>summary{display:flex;width:48px;height:48px;align-items:center;justify-content:center;box-sizing:border-box;list-style:none;cursor:pointer;font:26px/1 Arial,sans-serif;color:#fff;background:transparent;border:0;touch-action:manipulation}\n  .global-header .swx-mobile-shell summary::-webkit-details-marker{display:none}\n  .global-header .swx-mobile-shell summary::marker{content:\"\"}\n  .global-header .swx-mobile-shell>summary .swx-mobile-close{display:none}\n  .global-header .swx-mobile-shell[open]>summary .swx-mobile-close{display:inline}\n  .global-header .swx-mobile-shell[open]>summary .swx-mobile-open{display:none}\n  .global-header .swx-mobile-shell:not([open])>.swx-mobile-panel{display:none!important}\n  .global-header .swx-mobile-shell[open]>.swx-mobile-panel{display:block!important}\n  .global-header .swx-mobile-panel{position:fixed!important;top:var(--sw-header-h,70px)!important;left:0!important;right:0!important;bottom:0!important;width:auto!important;height:auto!important;max-height:none!important;margin:0!important;padding:12px 20px max(24px,env(safe-area-inset-bottom))!important;box-sizing:border-box;background:#080a0c;color:#fff;z-index:2147483640!important;overflow-y:auto!important;overflow-x:hidden!important;overscroll-behavior:contain;touch-action:pan-y;pointer-events:auto!important;-webkit-overflow-scrolling:touch;isolation:isolate;text-align:left;font-family:Inter,\"Segoe UI\",Arial,sans-serif}\n  .global-header:has(.swx-mobile-shell[open]){z-index:2147483640!important}\n  .global-header .swx-mobile-panel a,.global-header .swx-mobile-section>summary{position:static!important;display:flex;align-items:center;justify-content:space-between;box-sizing:border-box;min-height:52px;padding:12px 12px;color:#fff;text-decoration:none;font-size:15px;line-height:1.4;font-weight:650;list-style:none;cursor:pointer;touch-action:manipulation;border:0;border-bottom:1px solid #25292e;background:#080a0c;margin:0;width:100%;height:auto;white-space:normal;text-align:left}\n  .global-header .swx-mobile-section>summary::after{content:\"\";width:7px;height:7px;border-right:2px solid #f5b400;border-bottom:2px solid #f5b400;transform:rotate(45deg);margin:0 6px 4px 12px;flex-shrink:0}\n  .global-header .swx-mobile-section[open]>summary::after{transform:rotate(225deg);margin-bottom:0}\n  .global-header .swx-mobile-section:not([open])>.swx-mobile-subnav{display:none!important}\n  .global-header .swx-mobile-section[open]>.swx-mobile-subnav{display:block!important}\n  .global-header .swx-mobile-subnav{padding:0 0 6px 10px;border-left:2px solid #f5b400;background:#111417}\n  .global-header .swx-mobile-subnav a{display:block!important;background:#111417;font-weight:600;min-height:54px;padding:12px 14px}\n  .global-header .swx-mobile-subnav a small{display:block;font-size:12px;line-height:1.4;color:#b9bec4;margin-top:3px;font-weight:400}\n  .global-header .swx-mobile-panel a.swx-mobile-contact{justify-content:center;background:#f5b400;color:#111;font-weight:750;border:0;border-radius:4px;margin:0 0 8px}\n  .global-header .swx-mobile-panel a:focus-visible,.global-header .swx-mobile-shell summary:focus-visible{outline:2px solid #f5b400;outline-offset:-2px}\n  .global-header .swx-mobile-guide-label{display:block;padding:12px 14px 0;color:#f5b400;font-size:12px;font-weight:700}\n}"
+          markup="<details class=\"swx-mobile-shell\" style=\"display:none\"><summary aria-label=\"Site menu\"><span class=\"swx-mobile-open\" aria-hidden=\"true\">&#9776;</span><span class=\"swx-mobile-close\" aria-hidden=\"true\">&#215;</span></summary><nav aria-label=\"Mobile navigation\" class=\"swx-mobile-panel\">\n<a class=\"swx-mobile-contact\" href=\"/contact.html#contact-form\">Contact us</a>\n<details class=\"swx-mobile-section\"><summary>Simulators</summary><div class=\"swx-mobile-subnav\"><a href=\"/simulators.html\">Flight Simulators<small>Professional simulator platforms</small></a><a href=\"/custom-simulator.html\">Custom Simulators<small>Built around your requirements</small></a><a href=\"/frames.html\">Cockpit Shells &amp; Frames<small>Structures for your simulator build</small></a></div></details>\n<details class=\"swx-mobile-section\"><summary>Visual Systems</summary><div class=\"swx-mobile-subnav\"><a href=\"/led-screen-configurator.html\">LED Screens<small>3D configurator &amp; instant quote</small></a><a href=\"/projection-screen-configurator.html\">Projection Screens<small>Screen design &amp; projector layout</small></a></div></details>\n<details class=\"swx-mobile-section\"><summary>Custom Software</summary><div class=\"swx-mobile-subnav\"><a href=\"/mission-systems.html\">Mission Systems<small>Integrated mission training solutions</small></a><a href=\"/mission-scenarios.html\">Mission Scenarios<small>Scenario planning and simulation</small></a><a href=\"/software.html#custom-development\">Custom Software Development<small>Bespoke simulator tools and workflows</small></a></div></details>\n<details class=\"swx-mobile-section\"><summary>Downloads</summary><div class=\"swx-mobile-subnav\"><a href=\"https://www.sim-starter.com/\">SimStarter Download<small>Visit the SimStarter website</small></a><span class=\"swx-mobile-guide-label\">Assembly Instructions</span><a href=\"/assembly-guide-download.php?guide=mip\">Full Size MIP Assembly Guide<small>A320 &middot; PDF &darr; &middot; Rev B</small></a><a href=\"/assembly-guide-download.php?guide=cockpit\">Full Cockpit Assembly Guide<small>A320 &middot; PDF &darr; &middot; Rev A Draft</small></a></div></details>\n<a href=\"/news.html\">News</a><a href=\"/contact.html\">Contact</a></nav></details>"
+          css=css.encode('utf-8')
+          markup=markup.encode('utf-8')
+          tag=b'<link rel="stylesheet" href="'+css_path.encode()+b'">'
+          parsed=urllib.parse.urlparse(os.environ['FTP_HOST'] if '://' in os.environ['FTP_HOST'] else 'ftp://'+os.environ['FTP_HOST'])
+          ftp=None
+          def connect():
+              global ftp
+              if ftp:
+                  try: ftp.close()
+                  except Exception: pass
+              ftp=ftplib.FTP_TLS(timeout=30)
+              ftp.connect(parsed.hostname,parsed.port or 21)
+              ftp.login(os.environ['FTP_USERNAME'],os.environ['FTP_PASSWORD'])
+              ftp.prot_p()
+          def retry(action):
+              global ftp
+              for attempt in range(4):
+                  try:
+                      if ftp is None: connect()
+                      return action()
+                  except ftplib.error_perm: raise
+                  except (OSError, EOFError, ftplib.error_temp, ftplib.error_reply) as exc:
+                      print('FTP reconnect',attempt+1,type(exc).__name__,str(exc))
+                      if ftp:
+                          try: ftp.close()
+                          except Exception: pass
+                      ftp=None
+                      if attempt==3: raise
+                      time.sleep(2)
+          def read(path):
+              def task():
+                  out=io.BytesIO()
+                  ftp.retrbinary('RETR /htdocs'+path,out.write)
+                  return out.getvalue()
+              return retry(task)
+          def put(path,data):
+              retry(lambda: ftp.storbinary('STOR /htdocs'+path,io.BytesIO(data)))
+              assert read(path)==data,'FTP verification failed '+path
+          def web(path):
+              sep='&' if '?' in path else '?'
+              url=site+path+sep+'swxverify='+str(time.time_ns())
+              with urllib.request.urlopen(urllib.request.Request(url,headers={'Cache-Control':'no-cache','Accept-Encoding':'identity'}),timeout=30) as r:
+                  return r.read(),r.headers
+          def verify(path,expected):
+              for _ in range(3):
+                  try:
+                      data,h=web(path)
+                      assert data==expected,'HTTP bytes mismatch '+path
+                      return
+                  except Exception as exc:
+                      print('HTTP verification retry:',path,str(exc))
+                      time.sleep(2)
+              raise RuntimeError('HTTP verification failed '+path)
+          sitemap,_=web('/sitemap.xml')
+          paths={'/index.html','/projection-screen-configurator.html','/legal-notice.html','/privacy-policy.html','/terms-and-conditions.html','/cookie-notice.html'}
+          for node in ET.fromstring(sitemap).iter():
+              if node.tag.endswith('}loc'):
+                  u=urllib.parse.urlparse(node.text)
+                  if u.hostname in ('www.sim-worx.com','sim-worx.com') and u.path.count('/')==1 and u.path.endswith('.html'):
+                      paths.add(u.path)
+          for key in ['mip','cockpit']:
+              data,headers=web('/assembly-guide-download.php?guide='+key)
+              assert data.startswith(b'%PDF-') and headers.get('Content-Disposition','').startswith('attachment;'),'Guide unavailable'
+          priority=['/index.html','/frames.html','/software.html','/simstarter-pro-software.html','/simstarter.html','/mission-systems.html']
+          os.makedirs('rollback',exist_ok=True)
+          def patch(body,path):
+              assert b'class="global-header"' in body and b'id="swx-downloads"' in body,'Unexpected header '+path
+              assert b'https://www.sim-starter.com/' in body and b'/assembly-guide-download.php?guide=mip' in body,'Old menu detected '+path
+              if markup in body:
+                  assert tag in body,'Missing mobile stylesheet '+path
+                  return body
+              pattern=rb'<button\b[^>]*class="global-toggle"[^>]*>.*?</button>'
+              matches=list(re.finditer(pattern,body,re.S))
+              assert len(matches)==1 and b'</head>' in body,'Unexpected toggle '+path
+              m=matches[0]
+              edited=body[:m.end()]+markup+body[m.end():]
+              edited=edited.replace(b'</head>',tag+b'</head>',1)
+              assert edited.replace(markup,b'',1).replace(tag,b'',1)==body,'Unexpected non-navigation change '+path
+              return edited
+          # Install the new versioned asset first. It affects no page until that page adds its mobile markup.
+          try:
+              existing=read(css_path)
+              assert existing==css,'Versioned CSS name already in use'
+          except ftplib.error_perm as exc:
+              assert str(exc).startswith('550'),str(exc)
+              put(css_path,css)
+          verify(css_path,css)
+          count=0
+          failures=[]
+          for path in priority+sorted(paths-set(priority)):
+              try:
+                  before=read(path)
+                  after=patch(before,path)
+                  if before==after: continue
+                  open('rollback'+path,'wb').write(before)
+                  # Retry isolated file operations and never undo a different page's successful change.
+                  try:
+                      put(path,after)
+                      verify('/' if path=='/index.html' else path,after)
+                  except Exception:
+                      put(path,before)
+                      raise
+                  print('Verified mobile-only patch',path)
+                  count+=1
+              except Exception as exc:
+                  print('Failed',path,type(exc).__name__,str(exc))
+                  failures.append(path)
+          print('Updated',count,'pages; failures:',failures)
+          if ftp: ftp.quit()
+          assert not failures,'Some pages did not update: '+', '.join(failures)
+          PY
+      - name: Retain original HTML for rollback
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: native-mobile-navigation-before
+          path: rollback/
+          if-no-files-found: ignore
+          retention-days: 14

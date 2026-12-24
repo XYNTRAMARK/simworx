@@ -1,0 +1,85 @@
+name: Test live mobile navigation with iPhone touch events
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/test-native-mobile-navigation-20261224.yml']
+permissions:
+  contents: read
+jobs:
+  mobile-test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Install Playwright WebKit
+        run: |
+          npm install --no-save playwright@1.51.1
+          npx playwright install --with-deps webkit
+      - name: Touch-test the live menu and downloads
+        run: |
+          node <<'JS'
+          const {webkit,devices}=require('playwright');
+          const assert=require('node:assert/strict');
+          const delay=ms=>new Promise(r=>setTimeout(r,ms));
+          const base='https://www.sim-worx.com';
+          (async()=>{
+            const browser=await webkit.launch();
+            const ctx=await browser.newContext({...devices['iPhone 13'],acceptDownloads:true});
+            const page=await ctx.newPage();
+            page.setDefaultTimeout(15000);
+            async function fresh(path){
+              for(let i=0;i<18;i++){
+                await page.goto(base+path+(path.includes('?')?'&':'?')+'mobileqa='+Date.now(),{waitUntil:'domcontentloaded',timeout:30000});
+                if(await page.locator('.swx-mobile-shell').count())break;
+                if(i===17)throw new Error('Native menu not deployed on '+path);
+                await delay(5000);
+              }
+              assert.equal(await page.locator('.global-nav').isVisible(),false,'Desktop nav must be hidden on phone');
+              assert.equal(await page.locator('.swx-mobile-shell').isVisible(),true,'Mobile menu missing');
+            }
+            async function tap(locator){
+              await locator.scrollIntoViewIfNeeded();
+              const box=await locator.boundingBox(); assert.ok(box);
+              const x=box.x+box.width/2,y=box.y+box.height/2;
+              const hit=await locator.evaluate((el,{x,y})=>el.contains(document.elementFromPoint(x,y)),{x,y});
+              assert.ok(hit,'Wrong element under the tap');
+              await page.touchscreen.tap(x,y);
+            }
+            async function open(path,group){
+              await fresh(path);
+              await tap(page.locator('.swx-mobile-shell>summary'));
+              await tap(page.locator('.swx-mobile-section>summary').filter({hasText:group}));
+            }
+            const link=name=>page.locator('.swx-mobile-panel').getByRole('link',{name:new RegExp(name)});
+            await open('/','Downloads');
+            await Promise.all([page.waitForURL('https://www.sim-starter.com/**',{waitUntil:'domcontentloaded'}),tap(link('SimStarter Download'))]);
+            console.log('iPhone WebKit: SimStarter touch reached',page.url());
+            for(const [name,filename] of [['Full Size MIP Assembly Guide','Simworx-A320-Full-Width-MIP-Rev-B.pdf'],['Full Cockpit Assembly Guide','Simworx-A320-Full-Cockpit-Rev-A-Draft.pdf']]){
+              await open('/frames.html','Downloads');
+              const previous=page.url();
+              const [download]=await Promise.all([page.waitForEvent('download',{timeout:30000}),tap(link(name))]);
+              assert.equal(download.suggestedFilename(),filename);
+              assert.equal(page.url(),previous,'PDF download must not navigate away');
+              assert.equal(await download.failure(),null);
+              console.log('iPhone WebKit: downloaded',filename,'without navigating');
+            }
+            await open('/software.html','Custom Software');
+            await Promise.all([page.waitForURL('**/mission-systems.html',{waitUntil:'domcontentloaded'}),tap(link('Mission Systems'))]);
+            console.log('iPhone WebKit: Mission Systems touch reached',page.url());
+            await open('/','Visual Systems');
+            await Promise.all([page.waitForURL('**/led-screen-configurator.html',{waitUntil:'domcontentloaded',timeout:45000}),tap(link('LED Screens'))]);
+            console.log('iPhone WebKit: LED Screens touch reached',page.url());
+            await open('/','Custom Software');
+            await tap(page.locator('.swx-mobile-section>summary').filter({hasText:'Downloads'}));
+            assert.equal(await page.locator('.swx-mobile-section[open]').count(),2,'Independent groups should remain stable');
+            await page.screenshot({path:'mobile-menu-verified.png'});
+            await browser.close();
+            console.log('All mobile touch tests passed.');
+          })().catch(e=>{console.error(e);process.exit(1)});
+          JS
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: mobile-menu-test-screenshot
+          path: mobile-menu-verified.png
+          if-no-files-found: ignore
+          retention-days: 7

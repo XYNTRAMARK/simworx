@@ -1,0 +1,204 @@
+name: Fix mobile menu tap handling and finish SimStarter links
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/mobile-menu-and-simstarter-finish-20261224.yml']
+permissions:
+  contents: read
+concurrency:
+  group: simworx-navigation-production
+  cancel-in-progress: false
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - name: Patch live HTML only, verify and roll back on failure
+        env:
+          FTP_HOST: ${{ secrets.FTP_HOST }}
+          FTP_USERNAME: ${{ secrets.FTP_USERNAME }}
+          FTP_PASSWORD: ${{ secrets.FTP_PASSWORD }}
+        run: |
+          python3 - <<'PY'
+          import ftplib, io, os, time, urllib.request, urllib.parse, xml.etree.ElementTree as ET
+          site='https://www.sim-worx.com'
+          target=b'https://www.sim-starter.com/'
+          old=b'<div class="swx-pending">SimStarter Download<span class="menu-description">Installer not yet available</span></div>'
+          new=b'<a href="'+target+b'">SimStarter Download<span class="menu-description">Visit the SimStarter website</span></a>'
+          files={'mip':'/assets/swx-menu-261223/Simworx-A320-Full-Width-MIP-Rev-B.pdf','cockpit':'/Simworx-A320-Full-Cockpit-Rev-A-Draft.pdf'}
+          endpoint='/assembly-guide-download.php'
+          php=b'''<?php
+          $guides = ['mip' => '/assets/swx-menu-261223/Simworx-A320-Full-Width-MIP-Rev-B.pdf','cockpit' => '/Simworx-A320-Full-Cockpit-Rev-A-Draft.pdf'];
+          $key = $_GET['guide'] ?? '';
+          if (!is_string($key) || !isset($guides[$key])) { http_response_code(404); exit; }
+          $path = __DIR__ . $guides[$key];
+          if (!is_file($path) || !is_readable($path)) { http_response_code(404); exit; }
+          header('Content-Type: application/pdf');
+          header('Content-Disposition: attachment; filename="' . basename($path) . '"');
+          header('Content-Length: ' . filesize($path));
+          header('X-Content-Type-Options: nosniff');
+          if ($_SERVER['REQUEST_METHOD'] !== 'HEAD') { readfile($path); }
+          exit;
+          '''
+          def web(path):
+              sep='&' if '?' in path else '?'
+              url=site+path+sep+'swxverify='+str(time.time_ns())
+              with urllib.request.urlopen(urllib.request.Request(url,headers={'Cache-Control':'no-cache','Accept-Encoding':'identity'}),timeout=30) as r:
+                  return r.read(),r.headers
+          def verify(path,expected,attachment=False):
+              for _ in range(3):
+                  try:
+                      data,h=web(path)
+                      assert data==expected, 'HTTP bytes mismatch '+path
+                      if attachment: assert h.get('Content-Disposition','').lower().startswith('attachment;'), 'Missing attachment header'
+                      return
+                  except Exception as exc:
+                      print('Verification retry:',path,str(exc))
+                      time.sleep(2)
+              raise RuntimeError('HTTP verification failed '+path)
+          parsed=urllib.parse.urlparse(os.environ['FTP_HOST'] if '://' in os.environ['FTP_HOST'] else 'ftp://'+os.environ['FTP_HOST'])
+          ftp=None
+          def connect():
+              global ftp
+              if ftp:
+                  try: ftp.close()
+                  except Exception: pass
+              ftp=ftplib.FTP_TLS(timeout=30)
+              ftp.connect(parsed.hostname,parsed.port or 21)
+              ftp.login(os.environ['FTP_USERNAME'],os.environ['FTP_PASSWORD'])
+              ftp.prot_p()
+          def retry(action):
+              for attempt in range(4):
+                  try:
+                      if ftp is None: connect()
+                      return action()
+                  except ftplib.error_perm: raise
+                  except (OSError, EOFError, ftplib.error_temp, ftplib.error_reply) as exc:
+                      print('FTP reconnect',attempt+1,type(exc).__name__,str(exc),flush=True)
+                      if attempt==3: raise
+                      time.sleep(2)
+                      connect()
+          def read(path):
+              def task():
+                  out=io.BytesIO()
+                  ftp.retrbinary('RETR /htdocs'+path,out.write)
+                  return out.getvalue()
+              return retry(task)
+          def put(path,data):
+              def task():
+                  ftp.storbinary('STOR /htdocs'+path,io.BytesIO(data))
+              retry(task)
+              assert read(path)==data, 'FTP verification failed '+path
+          def page_url(path): return '/' if path=='/index.html' else path
+          sitemap,_=web('/sitemap.xml')
+          paths={'/index.html','/projection-screen-configurator.html','/legal-notice.html','/privacy-policy.html','/terms-and-conditions.html','/cookie-notice.html'}
+          for node in ET.fromstring(sitemap).iter():
+              if node.tag.endswith('}loc'):
+                  u=urllib.parse.urlparse(node.text)
+                  if u.hostname in ('www.sim-worx.com','sim-worx.com') and u.path.count('/')==1 and u.path.endswith('.html'):
+                      paths.add(u.path)
+          before={}
+          after={}
+          priority=['/index.html','/frames.html','/simstarter-pro-software.html','/simstarter.html','/software.html']
+          for path in priority+sorted(paths-set(priority)):
+              try: data=read(path)
+              except ftplib.error_perm as exc:
+                  if str(exc).startswith('550') and path not in ('/index.html','/software.html','/simstarter.html','/simstarter-pro-software.html'): continue
+                  raise
+              if old not in data and new not in data: continue
+              assert data.count(old)+data.count(new)==1, 'Unexpected menu count '+path
+              changed=data.replace(old,new,1)
+              for key,pdf in files.items():
+                  anchor=b'<a download href="'+pdf.encode()+b'">'
+                  replacement=b'<a download="'+pdf.rsplit('/',1)[1].encode()+b'" href="'+endpoint.encode()+b'?guide='+key.encode()+b'">'
+                  assert changed.count(anchor)+changed.count(replacement)==1,'Unexpected guide link '+path
+                  changed=changed.replace(anchor,replacement,1)
+              if path=='/software.html':
+                  for needle in (b'href="simstarter.html">VIEW SIMSTARTER PRO',b'href="simstarter-pro-software.html">SimStarter Pro features and trial'):
+                      assert changed.count(needle)+changed.count(b'href="'+target+b'">'+needle.split(b'">',1)[1])==1,'Unexpected software link'
+                      changed=changed.replace(needle, b'href="'+target+b'">'+needle.split(b'">',1)[1],1)
+              if path=='/simstarter-pro-software.html':
+                  needle=b'href="simstarter.html">DOWNLOAD TO START 30 DAY FREE TRIAL'
+                  assert changed.count(needle)+changed.count(b'href="'+target+b'">DOWNLOAD TO START 30 DAY FREE TRIAL')==1,'Unexpected trial link'
+                  changed=changed.replace(needle,b'href="'+target+b'">DOWNLOAD TO START 30 DAY FREE TRIAL',1)
+              if path=='/simstarter.html':
+                  needle=b'like a dedicated simulator appliance.</p>'
+                  assert changed.count(needle)==1,'Unexpected SimStarter page'
+                  if b'>Visit the SimStarter website &#8594;</a>' not in changed:
+                      changed=changed.replace(needle,needle+b'<p><a class="btn" href="'+target+b'">Visit the SimStarter website &#8594;</a></p>',1)
+              before[path]=data
+              after[path]=changed
+          assert all(p in after for p in ['/index.html','/frames.html','/software.html','/simstarter.html','/simstarter-pro-software.html']), 'Missing required pages'
+          mobile_path='/assets/swx-menu-261223/menu.js'
+          menu_before=read(mobile_path)
+          # On touch, pointerleave may occur before click and move the links under the finger.
+          # Only mouse hover may close a hover-opened menu. Focus transitions on mobile must not reflow it.
+          a=b"g.addEventListener('pointerleave',()=>{hover=false;"
+          b=b"g.addEventListener('pointerleave',e=>{if(!wide.matches||e.pointerType!=='mouse')return;hover=false;"
+          c=b"if(type==='pointerover'&&"
+          d=b"if(type==='focusin'&&!wide.matches)return;\n  if(type==='pointerover'&&"
+          assert menu_before.count(a)==1 and menu_before.count(c)==1,'Unexpected shared menu script'
+          menu_after=menu_before.replace(a,b,1).replace(c,d,1)
+          insert=b" const groups="
+          extra=b""" // Keep touch links at their original coordinates until navigation starts.
+          nav.addEventListener('click',e=>{
+            if(matchMedia('(max-width:1100px)').matches){
+              const link=e.target.closest('a[href]');
+              if(link){e.stopPropagation(); if(link.closest('.swx-guides'))link.removeAttribute('download');}
+            }
+          },true);
+          // The server provides the PDF attachment header; keep links usable on older cached pages.
+          const downloads=nav.querySelector('#swx-downloads');
+          if(downloads){
+            const pending=downloads.querySelector('.swx-pending');
+            if(pending){const link=document.createElement('a');link.href='https://www.sim-starter.com/';link.textContent='SimStarter Download';const desc=document.createElement('span');desc.className='menu-description';desc.textContent='Visit the SimStarter website';link.append(desc);pending.replaceWith(link)}
+            const links=downloads.querySelectorAll('.swx-guides a');
+            for(const link of links){
+              const url=link.getAttribute('href')||'';
+              if(url.includes('Full-Width-MIP-Rev-B.pdf'))link.href='/assembly-guide-download.php?guide=mip';
+              if(url.includes('Full-Cockpit-Rev-A-Draft.pdf'))link.href='/assembly-guide-download.php?guide=cockpit';
+              if(matchMedia('(max-width:1100px)').matches)link.removeAttribute('download');
+            }
+          }
+          """
+          assert menu_after.count(insert)==1
+          menu_after=menu_after.replace(insert,extra+insert,1)
+          os.makedirs('rollback',exist_ok=True)
+          open('rollback/menu.js','wb').write(menu_before)
+          for path,data in before.items():
+              if data!=after[path]: open('rollback'+path,'wb').write(data)
+          existing=read(endpoint)
+          assert existing==php,'Unexpected endpoint; no overwriting'
+          for key,pdf in files.items():
+              verify(endpoint+'?guide='+key,read(pdf),attachment=True)
+          # Publish the single shared mobile script first; only remaining pages require an upload.
+          try:
+              put(mobile_path,menu_after)
+              verify(mobile_path,menu_after)
+          except Exception:
+              put(mobile_path,menu_before)
+              raise
+          print('Shared mobile navigation script verified',flush=True)
+          updated=0
+          for path,data in after.items():
+              if before[path]==data: continue
+              assert read(path)==before[path],'Concurrent change '+path
+              try:
+                  put(path,data)
+                  verify(page_url(path),data)
+              except Exception:
+                  put(path,before[path])
+                  raise
+              updated+=1
+              print('Verified exact targeted patch',path,flush=True)
+          print('Completed remaining',updated,'pages',flush=True)
+          ftp.quit()
+          PY
+      - name: Retain original public HTML for rollback
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: mobile-menu-simstarter-finish-before
+          path: rollback/
+          if-no-files-found: ignore
+          retention-days: 14

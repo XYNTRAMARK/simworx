@@ -1,0 +1,67 @@
+name: DA62 isolated product preview
+on:
+  push:
+    branches: [main]
+    paths:
+      - '.da62-preview/page.html'
+      - '.github/workflows/da62-isolated-preview.yml'
+  workflow_dispatch:
+jobs:
+  preview:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+      - name: Deploy only the DA62 preview and verify
+        env:
+          FTP_HOST: ${{ secrets.FTP_HOST }}
+          FTP_USERNAME: ${{ secrets.FTP_USERNAME }}
+          FTP_PASSWORD: ${{ secrets.FTP_PASSWORD }}
+        run: |
+          python - <<'PY'
+          import ftplib, io, os, re, time, urllib.request, hashlib
+          from pathlib import Path
+          from urllib.parse import urlparse
+          host=os.environ['FTP_HOST'].strip()
+          if '://' in host: host=urlparse(host).hostname
+          host=host.rstrip('/')
+          url='https://www.sim-worx.com/'
+          def fetch(url):
+              return urllib.request.urlopen(urllib.request.Request(url,headers={'User-Agent':'SimworxPreviewVerification/1.0','Cache-Control':'no-cache'}),timeout=30).read()
+          home=fetch(url+'?preview-header='+str(time.time()))
+          header=re.search(rb'<header class="global-header">.*?</header>',home,re.S)
+          assert header and b'swx-mobile-shell' in header.group(), 'Current approved header missing'
+          src=Path('.da62-preview/page.html').read_bytes()
+          assert src.count(b'<!-- SWX_LIVE_HEADER -->')==1
+          data=src.replace(b'<!-- SWX_LIVE_HEADER -->',header.group())
+          assert b'QTG Pro' in data and b'noindex,nofollow' in data
+          name='da62-product-preview.html'
+          for attempt in range(3):
+              try:
+                  ftp=ftplib.FTP_TLS(timeout=40)
+                  ftp.connect(host)
+                  ftp.login(os.environ['FTP_USERNAME'],os.environ['FTP_PASSWORD'])
+                  ftp.prot_p()
+                  ftp.cwd('/htdocs')
+                  ftp.storbinary('STOR '+name,io.BytesIO(data))
+                  readback=io.BytesIO()
+                  ftp.retrbinary('RETR '+name,readback.write)
+                  assert readback.getvalue()==data
+                  ftp.quit()
+                  print('FTP exact-byte verified:',name,hashlib.sha256(data).hexdigest())
+                  break
+              except Exception as e:
+                  print('FTP attempt',attempt+1,type(e).__name__,str(e))
+                  if attempt==2: raise
+                  time.sleep(4)
+          for attempt in range(3):
+              try:
+                  live=fetch(url+name+'?v='+str(time.time()))
+                  assert live==data, 'HTTP result differs from uploaded page'
+                  print('Live HTTP verified:',url+name)
+                  break
+              except Exception as e:
+                  print('HTTP verification attempt',attempt+1,type(e).__name__,str(e))
+                  if attempt==2: raise
+                  time.sleep(4)
+          PY

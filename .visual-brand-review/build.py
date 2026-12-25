@@ -7,12 +7,12 @@ ROOT = '/htdocs'
 BASE = 'https://www.sim-worx.com'
 OUT = Path('visual-brand-review-output')
 LED = Path('.led-preview/simworx-led-preview-v30.php')
-# V73 is the latest versioned projection release recorded in the source repo.
-# It is read only; never promote the branded copy or rewrite the canonical page.
-PROJECTION = 'projection-screen-configurator-v73.html'
+# Read the exact versioned development HTML from the repository. Never promote
+# the review copy or rewrite any canonical page.
+PROJECTION = 'projection-screen-configurator-preview.html'
 TARGETS = {
     'simworx-led-brand-review-v31.php': ROOT+'/admin/simworx-led-brand-review-v31.php',
-    'projection-screen-configurator-brand-review-v74.html': ROOT+'/projection-screen-configurator-brand-review-v74.html',
+    'projection-screen-configurator-brand-review.html': ROOT+'/projection-screen-configurator-brand-review-v74.html',
 }
 def sha(data): return hashlib.sha256(data).hexdigest()
 def get(url):
@@ -71,8 +71,8 @@ def build():
     OUT.mkdir(exist_ok=True)
     led=LED.read_bytes()
     if not all(x in led for x in [b'SimworxLedProfiles',b'led-running-total',b'led-geometry',b'captureViews']): raise ValueError('Unexpected LED source')
-    projection=get(BASE+'/'+PROJECTION)
-    if not all(x in projection for x in [b'projection-v73',b'led-running-total',b'projection-v69-fetch-router']): raise ValueError('Unexpected projection V73 source')
+    projection=Path(PROJECTION).read_bytes()
+    if not all(x in projection for x in [b'projection-app',b'led-running-total',b'projection-currency']): raise ValueError('Unexpected projection dev source')
     (OUT/list(TARGETS)[0]).write_bytes(transform(led,'led'))
     (OUT/list(TARGETS)[1]).write_bytes(transform(projection,'projection'))
     subprocess.run(['php','-l',str(OUT/list(TARGETS)[0])],check=True)

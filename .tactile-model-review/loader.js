@@ -48,6 +48,7 @@
     for(let i=0;i<6;i++){tris=gather(spacing);if(tris.length<=4600)break;spacing*=1.24;}
     if(tris.length>6000)tris=tris.filter((_,i)=>i%Math.ceil(tris.length/6000)===0);
     if(!tris.length)throw Error('No renderable triangles');
-    const result={width,depth,height,tris};cache.set(key,result);return result;
+    const fastTris=gather(spacing*1.65);
+    const result={width,depth,height,tris,fastTris:fastTris.length?fastTris:tris};cache.set(key,result);return result;
   };
 })();

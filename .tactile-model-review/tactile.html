@@ -9,7 +9,7 @@
     #sw-tactile-select .estimate small{font-size:11px;color:#b5c3cc}
     #sw-tactile-select .estimate strong{font-size:25px;color:#ffbf00;white-space:nowrap}
     #sw-tactile-select .model-picker{display:flex;flex-wrap:wrap;gap:7px;align-items:center;padding:10px 12px;font-size:12px}#sw-tactile-select .model-picker select{flex:1;min-width:145px;background:#1a2934;color:white;border:1px solid #53616e;border-radius:6px;padding:10px;font-size:16px}#sw-tactile-select #sw-model-status{width:100%;color:#b5c3cc;font-size:11px}#sw-tactile-select .scene{position:relative;background:radial-gradient(ellipse at 50% 40%,#293b4c,#101820 72%);height:355px}
-    #sw-tactile-select canvas{width:100%;height:100%;display:block;touch-action:none}
+    #sw-tactile-select canvas{width:100%;height:100%;display:block;touch-action:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;overscroll-behavior:contain;cursor:grab}#sw-tactile-select canvas:active{cursor:grabbing}
     #sw-tactile-select .viewbtn{position:absolute;top:10px;left:10px;display:flex;gap:6px}
     #sw-tactile-select button{border:1px solid #53616e;background:#1a2934;color:#fff;min-height:44px;padding:8px 10px;border-radius:7px;font:700 12px Arial,sans-serif;cursor:pointer}
     #sw-tactile-select button[aria-pressed=true]{border-color:#ffbf00;color:#ffbf00;background:#292b24}
@@ -37,7 +37,7 @@
     <div class="model-picker"><label for="sw-model-type">Cockpit model</label><select id="sw-model-type"><option value="light-twin">Light twin cockpit</option><option value="helicopter">H135 helicopter</option><option value="fighter">F16 Block 52</option><option value="airliner">A320 airliner</option><option value="car">Car / racing cockpit</option></select><span id="sw-model-status" role="status">Loading model…</span></div><div class="scene">
       <canvas id="sw-canvas" aria-label="Interactive schematic curved projection screen. Drag a highlighted grip to change the selected dimension, or use the precision controls."></canvas>
       <div class="viewbtn"><button data-view="3d" aria-pressed="true">3D</button><button data-view="top" aria-pressed="false">TOP</button><button data-view="front" aria-pressed="false">FRONT</button><button data-view="side" aria-pressed="false">SIDE</button></div>
-      <div class="angle" id="sw-angle">Pitch 25°</div><div class="hint" id="sw-hint">Drag sideways or vertically · pinch to zoom</div>
+      <div class="angle" id="sw-angle">Yaw 332° · Pitch 25°</div><div class="hint" id="sw-hint">Drag sideways or vertically · pinch to zoom</div>
     </div>
     <div class="dims">
       <button data-dim="d" aria-pressed="false"><span>Diameter</span><b id="sw-d">3.5 m</b></button>
@@ -62,8 +62,10 @@
     (()=>{const root=document.getElementById('sw-tactile-select'), c=root.querySelector('canvas'),ctx=c.getContext('2d');
     const $=s=>root.querySelector(s), state={d:3.5,a:180,h:2.4,b:0,cx:0,cz:0,mode:'orbit',yaw:-0.48,pitch:0.44,zoom:1,view:'3d'};
     const bounds={d:[2.5,6,.1],a:[90,240,5],h:[1,4,.1],b:[0,1.8,.1],cx:[-1.2,1.2,.1],cz:[-1.2,1.2,.1]};
-    let realModel=null,loadToken=0;let W=300,H=320,points=new Map(),gesture=null,grip=null,hitTargets=[],projectPoint=null,projectScale=1;
+    let realModel=null,loadToken=0,frame=0,interacting=false;let W=300,H=320,points=new Map(),gesture=null,grip=null,hitTargets=[],projectPoint=null,projectScale=1;
     const clamp=(n,min,max)=>Math.max(min,Math.min(max,n));
+    function requestDraw(){if(!frame)frame=requestAnimationFrame(()=>{frame=0;draw();});}
+    function finishDraw(){if(frame){cancelAnimationFrame(frame);frame=0;}interacting=false;draw();}
     function setDim(k,v){let [lo,hi,step]=bounds[k];if(k==='h')lo=Math.max(lo,state.b+.8);if(k==='b')hi=Math.min(hi,state.h-.8);state[k]=Math.round(clamp(v,lo,hi)/step)*step;sync();}
     function sync(){
       $('#sw-d').textContent=state.d.toFixed(1)+' m';$('#sw-a').textContent=state.a+'°';$('#sw-h').textContent=state.h.toFixed(1)+' m';
@@ -75,14 +77,14 @@
       root.querySelectorAll('[data-dim]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.dim===state.mode)));
       root.querySelectorAll('[data-field]').forEach(i=>{if(document.activeElement!==i)i.value=state[i.dataset.field].toFixed(i.dataset.field==='a'?0:1);});
       $('#sw-orbit').setAttribute('aria-pressed',String(state.mode==='orbit'));
-      $('#sw-hint').textContent=state.mode==='orbit'?'Drag to orbit · tap cockpit or screen edge':state.mode==='cockpit'?'Drag yellow cockpit grip to reposition':state.mode==='h'||state.mode==='b'?'Drag yellow grip up or down':'Drag yellow grip · pinch to resize '+({d:'diameter',a:'arc'}[state.mode]);
-      root.querySelectorAll('[data-view]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.view===state.view)));draw();
+      $('#sw-hint').textContent=state.mode==='orbit'?'One finger: free orbit · two fingers: zoom':state.mode==='cockpit'?'Drag yellow grip to move · elsewhere to orbit':state.mode==='h'||state.mode==='b'?'Drag yellow grip to resize · elsewhere to orbit':'Yellow grip / pinch: resize · elsewhere: orbit';
+      root.querySelectorAll('[data-view]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.view===state.view)));requestDraw();
     }
     function draw(){
       if(!ctx)return;ctx.clearRect(0,0,W,H);const rad=state.d/2, half=state.a*Math.PI/360,scale=Math.min((W-32)/(Math.max(state.d,realModel?.width||0)+0.65),(H-100)/Math.hypot(Math.max(state.h,realModel?.height||0),state.d*.7))*state.zoom;
-      const yaw=state.yaw,pitch=state.pitch;
-      $('#sw-angle').textContent='Pitch '+Math.round(pitch*180/Math.PI)+'°';
-      function view(x,y,z){let xx=x*Math.cos(yaw)-z*Math.sin(yaw),zz=x*Math.sin(yaw)+z*Math.cos(yaw),yy=y-state.h/2;return [xx,yy*Math.cos(pitch)+zz*Math.sin(pitch),zz*Math.cos(pitch)-yy*Math.sin(pitch)];}
+      const yaw=state.yaw,pitch=state.pitch,sy=Math.sin(yaw),cy=Math.cos(yaw),sp=Math.sin(pitch),cp=Math.cos(pitch);
+      $('#sw-angle').textContent='Yaw '+Math.round(((yaw*180/Math.PI)%360+360)%360)+'° · Pitch '+Math.round(pitch*180/Math.PI)+'°';
+      function view(x,y,z){let xx=x*cy-z*sy,zz=x*sy+z*cy,yy=y-state.h/2;return [xx,yy*cp+zz*sp,zz*cp-yy*sp];}
       function p(x,y,z){const [xx,yy,depth]=view(x,y,z);const f=12/(12+depth);return [W/2+xx*scale*f,H*.51-yy*scale*f];}
       function at(t,y){return p(rad*Math.sin(t),y,rad*Math.cos(t));} projectPoint=p;projectScale=scale;hitTargets=[];
       function poly(arr,fill,stroke,width=1){ctx.beginPath();arr.forEach((v,i)=>i?ctx.lineTo(...v):ctx.moveTo(...v));ctx.closePath();if(fill){ctx.fillStyle=fill;ctx.fill();}if(stroke){ctx.strokeStyle=stroke;ctx.lineWidth=width;ctx.stroke();}}
@@ -90,7 +92,7 @@
       const floor=rad+1;for(let i=-Math.floor(floor);i<=Math.floor(floor);i++){line([p(i,0,-floor),p(i,0,floor)],'#405365',.6);line([p(-floor,0,i),p(floor,0,i)],'#405365',.6);}
       const n=40,ts=Array.from({length:n+1},(_,i)=>-half+i*2*half/n);
       const faces=[];
-      function face(verts,fill,stroke='#617786',width=.7){faces.push({verts,fill,stroke,width,depth:verts.reduce((n,v)=>n+view(...v)[2],0)/verts.length});}
+      function face(verts,fill,stroke='#617786',width=.7){let depth=0;const projected=verts.map(v=>{const [x,y,z]=view(...v);depth+=z;const f=12/(12+z);return [W/2+x*scale*f,H*.51-y*scale*f];});faces.push({projected,fill,stroke,width,depth:depth/verts.length});}
       function world(t,y,r=rad){return [r*Math.sin(t),y,r*Math.cos(t)];}
       function box(x0,y0,z0,x1,y1,z1,color){
         const v=[[x0,y0,z0],[x1,y0,z0],[x1,y1,z0],[x0,y1,z0],[x0,y0,z1],[x1,y0,z1],[x1,y1,z1],[x0,y1,z1]];
@@ -107,8 +109,8 @@
         face([world(t,state.b),world(u,state.b),world(u,state.b+.065),world(t,state.b+.065)],'#354b5b','#667c89',.55);
       }
       for(const t of [-half,half]){const x=rad*Math.sin(t),z=rad*Math.cos(t);box(x-.035,0,z-.035,x+.035,state.h+.03,z+.035,[85,105,117]);}
-      if(realModel){for(const tr of realModel.tris){const verts=tr.v.map(v=>[v[0]+state.cx,v[1],v[2]+state.cz]);face(verts,tr.color,'',0);}}
-      faces.sort((a,b)=>b.depth-a.depth);faces.forEach(f=>poly(f.verts.map(v=>p(...v)),f.fill,f.stroke,f.width));
+      if(realModel){for(const tr of (interacting&&realModel.fastTris?.length?realModel.fastTris:realModel.tris)){const verts=tr.v.map(v=>[v[0]+state.cx,v[1],v[2]+state.cz]);face(verts,tr.color,'',0);}}
+      faces.sort((a,b)=>b.depth-a.depth);faces.forEach(f=>poly(f.projected,f.fill,f.stroke,f.width));
       grip=null;
       // Object hit targets follow the projected geometry at every camera angle.
       for(const t of ts){
@@ -143,38 +145,76 @@
     function size(){let r=c.getBoundingClientRect();W=r.width;H=r.height;let dpi=Math.min(window.devicePixelRatio||1,2);c.width=W*dpi;c.height=H*dpi;ctx.setTransform(dpi,0,0,dpi,0,0);draw();}
     function pos(e){const r=c.getBoundingClientRect();return [e.clientX-r.left,e.clientY-r.top]}
     function distance(){const [a,b]=[...points.values()];return Math.hypot(a[0]-b[0],a[1]-b[1]);}
-    function selectMode(mode){state.mode=mode;if((mode==='h'||mode==='b')&&Math.abs(state.pitch)>1.3){state.pitch=.44;state.view='3d';}if(mode==='cockpit'&&Math.abs(state.pitch)<.24){state.pitch=.55;state.view='3d';}sync();}
-    function begin(id,q){points.set(id,q);if(points.size===1){const dragGrip=grip&&state.mode!=='orbit'&&Math.hypot(q[0]-grip[0],q[1]-grip[1])<35;gesture={kind:dragGrip?'resize':'rotate',start:q,initial:state[state.mode],yaw:state.yaw,pitch:state.pitch,cx:state.cx,cz:state.cz,moved:false};}else if(points.size===2)gesture={kind:'pinch',start:distance(),initial:state[state.mode],zoom:state.zoom,moved:true};}
-    function move(id,q){if(!points.has(id)||!gesture)return;points.set(id,q);
-      if(gesture.kind==='pinch'&&points.size===2){const ratio=distance()/Math.max(gesture.start,15);if(state.mode==='orbit'||state.mode==='cockpit'||state.mode==='h'||state.mode==='b'){state.zoom=clamp(gesture.zoom*ratio,.55,1.65);draw();}else setDim(state.mode,gesture.initial*ratio);}
-      else if(points.size===1){
-        const dx=q[0]-gesture.start[0],dy=q[1]-gesture.start[1];if(Math.hypot(dx,dy)>6)gesture.moved=true;
-        if(gesture.kind==='resize'){
-          if(state.mode==='cockpit'){
-            // Convert the screen-space drag into lateral and fore/aft movement.
-            const u=dx/projectScale,v=-dy/(projectScale*Math.max(.25,Math.abs(Math.sin(state.pitch))))*Math.sign(state.pitch||1);
-            state.cx=Math.round(clamp(gesture.cx+u*Math.cos(state.yaw)+v*Math.sin(state.yaw),-1.2,1.2)*10)/10;
-            state.cz=Math.round(clamp(gesture.cz-u*Math.sin(state.yaw)+v*Math.cos(state.yaw),-1.2,1.2)*10)/10;sync();
-          }else setDim(state.mode,gesture.initial+(state.mode==='h'||state.mode==='b'?-dy/(projectScale*Math.max(.35,Math.abs(Math.cos(state.pitch)))):state.mode==='a'?dx*.65:dx/65));
-        }else if(gesture.kind==='rotate'&&gesture.moved){state.yaw=gesture.yaw+dx/100;state.pitch=clamp(gesture.pitch+dy/100,-Math.PI/2,Math.PI/2);state.view='3d';draw();root.querySelectorAll('[data-view]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.view==='3d')));}
+    function selectMode(mode){state.mode=mode;sync();}
+    function begin(id,q,suppressTap=false){
+      if(points.has(id))return;
+      points.set(id,q);interacting=true;
+      if(points.size===1){
+        // Only the visible yellow grip can initiate an edit. The rest of the model is always an orbit surface.
+        const dragGrip=grip&&state.mode!=='orbit'&&Math.hypot(q[0]-grip[0],q[1]-grip[1])<=23;
+        gesture={kind:dragGrip?'resize':'rotate',mode:state.mode,start:q,initial:state[state.mode],yaw:state.yaw,pitch:state.pitch,cx:state.cx,cz:state.cz,moved:suppressTap};
+      } else if(points.size===2)gesture={kind:'pinch',mode:state.mode,start:distance(),initial:state[state.mode],zoom:state.zoom,moved:true};
+    }
+    function move(id,q){
+      if(!points.has(id)||!gesture)return;
+      points.set(id,q);
+      if(gesture.kind==='pinch'&&points.size===2){
+        const ratio=distance()/Math.max(gesture.start,15);
+        if(gesture.mode==='d'||gesture.mode==='a')setDim(gesture.mode,gesture.initial*ratio);
+        else{state.zoom=clamp(gesture.zoom*ratio,.55,1.65);requestDraw();}
+        return;
+      }
+      if(points.size!==1)return;
+      const dx=q[0]-gesture.start[0],dy=q[1]-gesture.start[1];
+      if(Math.hypot(dx,dy)>5)gesture.moved=true;
+      if(!gesture.moved)return;
+      if(gesture.kind==='resize'){
+        const k=gesture.mode;
+        if(k==='cockpit'){
+          const u=dx/projectScale,v=-dy/(projectScale*Math.max(.25,Math.abs(Math.sin(state.pitch))))*Math.sign(state.pitch||1);
+          state.cx=Math.round(clamp(gesture.cx+u*Math.cos(state.yaw)+v*Math.sin(state.yaw),-1.2,1.2)*10)/10;
+          state.cz=Math.round(clamp(gesture.cz-u*Math.sin(state.yaw)+v*Math.cos(state.yaw),-1.2,1.2)*10)/10;sync();
+        }else setDim(k,gesture.initial+(k==='h'||k==='b'?-dy/(projectScale*Math.max(.35,Math.abs(Math.cos(state.pitch)))):k==='a'?dx*.65:dx/65));
+      }else if(gesture.kind==='rotate'){
+        state.yaw=gesture.yaw+dx/100;state.pitch=clamp(gesture.pitch+dy/100,-Math.PI/2,Math.PI/2);state.view='3d';
+        root.querySelectorAll('[data-view]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.view==='3d')));
+        requestDraw();
       }
     }
-    function end(id){const q=points.get(id);if(gesture&&points.size===1&&!gesture.moved&&gesture.kind==='rotate'&&q){const best=hitTargets.map(h=>({...h,dist:Math.hypot(h.point[0]-q[0],h.point[1]-q[1])})).sort((a,b)=>a.dist-b.dist)[0];if(best&&best.dist<24)selectMode(best.mode);}points.delete(id);gesture=null;if(points.size===1){const [key,q]=[...points.entries()][0];points.clear();begin(key,q);}}
-    // Explicit touch handling also supports mobile browsers that swallow pointer gestures.
-    c.addEventListener('touchstart',e=>{e.preventDefault();for(const t of e.changedTouches)begin(t.identifier,pos(t));},{passive:false});
-    c.addEventListener('touchmove',e=>{e.preventDefault();for(const t of e.changedTouches)move(t.identifier,pos(t));},{passive:false});
-    for(const ev of ['touchend','touchcancel'])c.addEventListener(ev,e=>{e.preventDefault();for(const t of e.changedTouches)end(t.identifier);},{passive:false});
-    c.addEventListener('pointerdown',e=>{if(e.pointerType==='touch')return;e.preventDefault();try{c.setPointerCapture(e.pointerId)}catch{}begin(e.pointerId,pos(e));});
-    c.addEventListener('pointermove',e=>{if(e.pointerType!=='touch')move(e.pointerId,pos(e));});
-    for(const ev of ['pointerup','pointercancel','lostpointercapture'])c.addEventListener(ev,e=>{if(e.pointerType!=='touch')end(e.pointerId);});
+    function end(id,cancelled=false){
+      if(!points.has(id))return;
+      const q=points.get(id);
+      if(!cancelled&&gesture&&points.size===1&&!gesture.moved&&gesture.kind==='rotate'&&q){
+        const best=hitTargets.map(h=>({...h,dist:Math.hypot(h.point[0]-q[0],h.point[1]-q[1])})).sort((a,b)=>a.dist-b.dist)[0];
+        if(best&&best.dist<24)selectMode(best.mode);
+      }
+      points.delete(id);gesture=null;
+      if(points.size===1){const [key,q]=[...points.entries()][0];points.clear();begin(key,q,true);}
+      else if(!points.size)finishDraw();
+    }
+    // One event pipeline per device. Modern iOS Safari delivers touch as pointer events;
+    // old touch-only browsers get a dedicated fallback, never both.
+    if(window.PointerEvent){
+      c.addEventListener('pointerdown',e=>{if(e.pointerType==='mouse'&&e.button!==0)return;e.preventDefault();begin(e.pointerId,pos(e));try{c.setPointerCapture(e.pointerId);}catch{}},{passive:false});
+      c.addEventListener('pointermove',e=>{if(!points.has(e.pointerId))return;e.preventDefault();move(e.pointerId,pos(e));},{passive:false});
+      c.addEventListener('pointerup',e=>{if(points.has(e.pointerId)){e.preventDefault();move(e.pointerId,pos(e));end(e.pointerId);}},{passive:false});
+      c.addEventListener('pointercancel',e=>end(e.pointerId,true));
+      c.addEventListener('lostpointercapture',e=>end(e.pointerId,true));
+    }else{
+      c.addEventListener('touchstart',e=>{e.preventDefault();for(const t of e.changedTouches)begin(t.identifier,pos(t));},{passive:false});
+      c.addEventListener('touchmove',e=>{e.preventDefault();for(const t of e.changedTouches)move(t.identifier,pos(t));},{passive:false});
+      c.addEventListener('touchend',e=>{e.preventDefault();for(const t of e.changedTouches){move(t.identifier,pos(t));end(t.identifier);}},{passive:false});
+      c.addEventListener('touchcancel',e=>{for(const t of e.changedTouches)end(t.identifier,true);},{passive:false});
+    }
+    window.addEventListener('blur',()=>{points.clear();gesture=null;finishDraw();});
     root.querySelectorAll('[data-dim]').forEach(b=>b.onclick=()=>{selectMode(b.dataset.dim);});
     root.querySelectorAll('[data-view]').forEach(b=>b.onclick=()=>{state.view=b.dataset.view;const preset={top:[0,Math.PI/2],front:[0,0],side:[Math.PI/2,0],'3d':[-.48,.44]}[state.view];[state.yaw,state.pitch]=preset;state.mode='orbit';sync();});
     root.querySelectorAll('[data-field]').forEach(i=>i.addEventListener('change',()=>{if(i.value!==''&&Number.isFinite(+i.value))setDim(i.dataset.field,+i.value);i.value=state[i.dataset.field].toFixed(i.dataset.field==='a'?0:1);}));
     $('#sw-center').onclick=()=>{state.cx=0;state.cz=0;selectMode('cockpit');};
-    $('#sw-orbit').onclick=()=>{state.mode='orbit';sync();};
+    $('#sw-orbit').onclick=()=>{state.mode='orbit';points.clear();gesture=null;finishDraw();sync();};
     $('#sw-precision').onclick=()=>{const p=$('#sw-fields');p.hidden=!p.hidden;$('#sw-precision').setAttribute('aria-expanded',String(!p.hidden));};
     $('#sw-reset').onclick=()=>{Object.assign(state,{d:3.5,a:180,h:2.4,b:0,cx:0,cz:0,mode:'orbit',yaw:-.48,pitch:.44,zoom:1,view:'3d'});sync();};
-    async function selectModel(){const token=++loadToken;realModel=null;$('#sw-model-status').textContent='Loading original planning mesh…';draw();try{const m=await window.swLoadModel($('#sw-model-type').value);if(token!==loadToken)return;realModel=m;state.cx=0;state.cz=0;$('#sw-model-status').textContent=m.width.toFixed(2)+' m wide × '+m.depth.toFixed(2)+' m deep · reduced-detail CAD preview'+(m.width>state.d?' · wider than current screen diameter':'');sync();}catch(e){if(token!==loadToken)return;$('#sw-model-status').textContent='Model unavailable: '+e.message;console.error(e);}}
+    async function selectModel(){const token=++loadToken;realModel=null;$('#sw-model-status').textContent='Loading original planning mesh…';draw();try{const m=await window.swLoadModel($('#sw-model-type').value);if(token!==loadToken)return;realModel=m;state.cx=0;state.cz=0;state.mode='orbit';$('#sw-model-status').textContent=m.width.toFixed(2)+' m wide × '+m.depth.toFixed(2)+' m deep · reduced-detail CAD preview'+(m.width>state.d?' · wider than current screen diameter':'');sync();}catch(e){if(token!==loadToken)return;$('#sw-model-status').textContent='Model unavailable: '+e.message;console.error(e);}}
     $('#sw-model-type').addEventListener('change',selectModel);
     new ResizeObserver(size).observe(c);size();sync();selectModel();
     })();

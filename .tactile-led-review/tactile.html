@@ -7,7 +7,7 @@
     #sw-tactile-select .topline{display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:12px;letter-spacing:1px;color:#ffbf00;font-weight:700}
     #sw-tactile-select .estimate{display:flex;align-items:center;justify-content:space-between;margin-top:8px;gap:10px}
     #sw-tactile-select .estimate small{font-size:11px;color:#b5c3cc}
-    #sw-tactile-select .estimate strong{font-size:25px;color:#ffbf00;white-space:nowrap}
+    #sw-tactile-select .estimate strong{font-size:clamp(17px,5vw,25px);color:#ffbf00;white-space:nowrap}
     #sw-tactile-select .model-picker{display:flex;flex-wrap:wrap;gap:7px;align-items:center;padding:10px 12px;font-size:12px}#sw-tactile-select .model-picker select{flex:1;min-width:145px;background:#1a2934;color:white;border:1px solid #53616e;border-radius:6px;padding:10px;font-size:16px}#sw-tactile-select #sw-model-status{width:100%;color:#b5c3cc;font-size:11px}#sw-tactile-select .scene{position:relative;background:radial-gradient(ellipse at 50% 40%,#293b4c,#101820 72%);height:355px}
     #sw-tactile-select canvas{width:100%;height:100%;display:block;touch-action:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;overscroll-behavior:contain;cursor:grab}#sw-tactile-select canvas:active{cursor:grabbing}
     #sw-tactile-select .viewbtn{position:absolute;top:10px;left:10px;display:flex;gap:6px}
@@ -46,7 +46,7 @@
   <div class="phone">
     <div class="top">
       <div class="topline"><span>SIM-WORX / LED</span><span>3D CONFIGURATOR</span></div>
-      <div class="estimate"><div><small>LED screen — P2.5 reference</small><br><span id="sw-area">13.2 m² screen</span></div><strong id="sw-structure">—</strong></div><div class="estimate"><small>Estimated total · excl. VAT &amp; delivery</small><strong id="sw-price" aria-live="polite">—</strong></div>
+      <div class="estimate"><div><small>LED screen — P2.5 reference</small><br><span id="sw-area">13.2 m² screen</span></div><strong id="sw-structure">—</strong></div><div class="estimate"><small><span id="sw-top-total-label">Estimated total</span> · excl. VAT &amp; delivery</small><strong id="sw-price" aria-live="polite">—</strong></div>
     </div>
     <div class="model-picker"><label for="sw-model-type">Cockpit model</label><select id="sw-model-type"><option value="light-twin">Light twin cockpit</option><option value="helicopter">H135 helicopter</option><option value="fighter">F16 Block 52</option><option value="airliner">A320 airliner</option><option value="car">Car / racing cockpit</option></select><span id="sw-model-status" role="status">Loading model…</span></div><div class="scene">
       <canvas id="sw-canvas" aria-label="Interactive schematic curved LED screen. Drag a highlighted grip to change the selected dimension, or use the precision controls."></canvas>
@@ -71,17 +71,32 @@
       <label>Cockpit F/B (m)<input data-field="cz" type="number" step="0.1" min="-1.2" max="1.2" value="0"></label>
     </div>
     <section class="quote-section" aria-label="Pixel pitch and services">
-<h2>PIXEL PITCH &amp; CALIBRATION</h2>
+<h2>LED SYSTEM OPTIONS</h2>
 <label for="sw-pitch">LED pixel pitch</label>
 <select id="sw-pitch"><option value="p2.5">P2.5</option><option value="p2">P2</option><option value="p1.86">P1.86</option><option value="p1.538">P1.538</option><option value="p1.25">P1.25</option><option value="p0.9">P0.9</option></select>
 <p class="note" id="sw-modules"></p>
+<label for="sw-controller">System controller</label>
+<select id="sw-controller"><option value="complete" selected>Sim-Worx system controller — €2,226.29 (estimate)</option><option value="integration">I will supply my own controller — €0</option></select>
+<p class="note">A compatible controller is mandatory. Final controller specification and price to be confirmed.</p>
+<label for="sw-spares">Spare LED modules</label>
+<select id="sw-spares"><option value="0">None — €0</option><option value="2">2%</option><option value="5">5%</option><option value="10">10%</option><option value="custom">Custom percentage — quotation</option></select>
+<div id="sw-custom-spares-wrap" hidden><label for="sw-custom-spares">Custom spare percentage (%)</label><input id="sw-custom-spares" type="number" min="1" max="100" step="1" value="5"></div>
+<p class="note" id="sw-spares-note">Whole spare modules, matched to your selected pitch.</p>
+<label for="sw-warranty">Warranty</label>
+<select id="sw-warranty"><option value="standard">Standard cover — included</option><option value="extended">5-year extended warranty — €1,335.77 (estimate)</option></select>
+<p class="note">Standard and extended cover terms confirmed with your quotation.</p>
 <label for="sw-service">Installation &amp; warping service</label>
 <select id="sw-service"><option value="self">Self-install &amp; warp — €0</option><option value="spain">Sim-Worx calibration in Spain — €3,500</option><option value="onsite">Sim-Worx onsite installation &amp; warping — €5,000</option></select>
 <p class="note" id="sw-service-note"></p>
 <div class="line-item"><span>LED screen — P2.5 reference</span><strong id="sw-item-structure">—</strong></div>
 <div class="line-item"><span>Pixel pitch upgrade</span><strong id="sw-item-pitch">—</strong></div>
+<div class="line-item"><span>System controller</span><strong id="sw-item-controller">—</strong></div>
+<div class="line-item"><span>Spare modules</span><strong id="sw-item-spares">—</strong></div>
+<div class="line-item"><span>Warranty</span><strong id="sw-item-warranty">—</strong></div>
 <div class="line-item"><span>Installation &amp; calibration</span><strong id="sw-item-service">—</strong></div>
 <div class="line-item" style="border-top:1px solid #53616e;padding-top:9px;font-size:16px"><b>Estimated total</b><strong id="sw-item-total">—</strong></div>
+<p class="note" id="sw-estimate-note"></p>
+<details class="note"><summary>System scope &amp; delivery</summary><p>Final specification confirms LED modules/cabinets, structural frame and supports, sending and receiving hardware, power supplies and distribution, data/power cabling and mounting hardware. Delivery, export packing, taxes, customs charges and applicable travel are additional.</p></details>
 <p class="note">Screen price uses whole LED modules. Dimensions shown in the 3D view are requested dimensions; actual manufactured size is rounded to modules. NET of VAT, shipping, travel and expenses; other hardware and final engineering scope confirmed by quotation. Cockpit is for reference only.</p>
 </section>
     <form class="quote-section" id="sw-quote-form">
@@ -108,20 +123,26 @@
     function requestDraw(){if(!frame)frame=requestAnimationFrame(()=>{frame=0;draw();});}
     function finishDraw(){if(frame){cancelAnimationFrame(frame);frame=0;}interacting=false;draw();}
     function setDim(k,v){let [lo,hi,step]=bounds[k];if(k==='h')lo=Math.max(lo,state.b+.8);if(k==='b')hi=Math.min(hi,state.h-.8);state[k]=Math.round(clamp(v,lo,hi)/step)*step;sync();}
-    const tariff={"pitches":{"p2.5":{"label":"P2.5","w":0.32,"h":0.16,"unit":42.74474352},"p2":{"label":"P2","w":0.32,"h":0.16,"unit":50.75938293},"p1.86":{"label":"P1.86","w":0.32,"h":0.16,"unit":54.766702634999994},"p1.538":{"label":"P1.538","w":0.32,"h":0.16,"unit":73.467527925},"p1.25":{"label":"P1.25","w":0.32,"h":0.16,"unit":114.87649821},"p0.9":{"label":"P0.9","w":0.24,"h":0.12,"unit":260.475780825}},"services":{"self":{"label":"Customer installation, software & warping","price":0,"description":"You supply the warp software and handle screen assembly and calibration. No Simworx service charge."},"spain":{"label":"Spain assembly & calibration — licence included","price":3500,"description":"Software licence, screen assembly, calibration and dismantling in Spain included. Shipping and export packing are additional."},"onsite":{"label":"Onsite installation & warping — licence included","price":5000,"description":"Screen assembly, software licence and image calibration at your site included. Shipping, flights, travel, accommodation and expenses are additional."}}};
+    const tariff={"pitches":{"p2.5":{"label":"P2.5","w":0.32,"h":0.16,"unit":42.74474352,"spareUnit":42.74474352},"p2":{"label":"P2","w":0.32,"h":0.16,"unit":50.75938293,"spareUnit":50.75938293},"p1.86":{"label":"P1.86","w":0.32,"h":0.16,"unit":54.766702634999994,"spareUnit":54.766702634999994},"p1.538":{"label":"P1.538","w":0.32,"h":0.16,"unit":73.467527925,"spareUnit":73.467527925},"p1.25":{"label":"P1.25","w":0.32,"h":0.16,"unit":114.87649821,"spareUnit":114.87649821},"p0.9":{"label":"P0.9","w":0.24,"h":0.12,"unit":260.475780825,"spareUnit":260.475780825}},"services":{"self":{"label":"Customer installation, software & warping","price":0,"description":"You supply the warp software and handle screen assembly and calibration. No Simworx service charge."},"spain":{"label":"Spain assembly & calibration — licence included","price":3500,"description":"Software licence, screen assembly, calibration and dismantling in Spain included. Shipping and export packing are additional."},"onsite":{"label":"Onsite installation & warping — licence included","price":5000,"description":"Screen assembly, software licence and image calibration at your site included. Shipping, flights, travel, accommodation and expenses are additional."}},"controller":{"complete":{"label":"Sim-Worx system controller","price":2226.29,"provisional":true},"integration":{"label":"Customer-supplied compatible controller","price":0,"provisional":false}},"warranty":{"standard":{"label":"Standard cover","price":0,"provisional":false},"extended":{"label":"5-year extended warranty","price":1335.77,"provisional":true}}};
     const money=v=>'€'+v.toLocaleString('en-IE',{minimumFractionDigits:2,maximumFractionDigits:2});
     function layout(id){const t=tariff.pitches[id],cols=Math.max(1,Math.round(Math.PI*state.d*state.a/360/t.w)),rows=Math.max(1,Math.round((state.h-state.b)/t.h));return {cols,rows,count:cols*rows,diameter:cols*t.w*360/(Math.PI*state.a),height:rows*t.h,area:cols*rows*t.w*t.h,price:Math.round(cols*rows*t.unit*100)/100};}
     function sync(){
       $('#sw-d').textContent=state.d.toFixed(1)+' m';$('#sw-a').textContent=state.a+'°';$('#sw-h').textContent=state.h.toFixed(1)+' m';
       $('#sw-b').textContent=state.b.toFixed(1)+' m';
       $('#sw-cockpit').textContent=Math.abs(state.cx)+Math.abs(state.cz)<.01?'Centred':Math.hypot(state.cx,state.cz).toFixed(1)+' m offset';
-      const selected=$('#sw-pitch').value,base=layout('p2.5'),actual=layout(selected),structure=base.price,modifier=Math.round((actual.price-structure)*100)/100,service=tariff.services[$('#sw-service').value],total=Math.round((actual.price+service.price)*100)/100;
+      const selected=$('#sw-pitch').value,base=layout('p2.5'),actual=layout(selected),structure=base.price,modifier=Math.round((actual.price-structure)*100)/100,service=tariff.services[$('#sw-service').value],controller=tariff.controller[$('#sw-controller').value],warranty=tariff.warranty[$('#sw-warranty').value],spareChoice=$('#sw-spares').value,custom=spareChoice==='custom',percent=custom?Math.max(1,Math.min(100,Math.round(Number($('#sw-custom-spares').value)||5))):Number(spareChoice),spareCount=Math.ceil(actual.count*percent/100-1e-9),sparePrice=custom?0:Math.round(spareCount*tariff.pitches[selected].spareUnit*100)/100,total=Math.round((actual.price+service.price+controller.price+warranty.price+sparePrice)*100)/100;
+      $('#sw-custom-spares-wrap').hidden=!custom;
+      for(const opt of $('#sw-spares').options){if(opt.value==='custom'||opt.value==='0')continue;const n=Math.ceil(actual.count*Number(opt.value)/100-1e-9);opt.textContent=opt.value+'% — '+n+' modules · '+money(Math.round(n*tariff.pitches[selected].spareUnit*100)/100);}
+      $('#sw-spares-note').textContent=custom?spareCount+' matching spare modules requested — price confirmed by quotation.':spareCount+' matching spare modules.';
+      $('#sw-top-total-label').textContent=custom?'Priced subtotal + POA':'Estimated total';
+      $('#sw-estimate-note').textContent=(custom?'Custom spares are not in the priced subtotal. ':'')+(controller.provisional||warranty.provisional?'Controller and/or extended warranty amounts are provisional estimates; final prices require confirmation.':'');
+      $('#sw-item-controller').textContent=money(controller.price);$('#sw-item-spares').textContent=custom?'POA':money(sparePrice);$('#sw-item-warranty').textContent=money(warranty.price);
       $('#sw-area').textContent=actual.area.toFixed(1)+' m² · '+tariff.pitches[selected].label;
       for(const opt of $('#sw-pitch').options){const diff=Math.round((layout(opt.value).price-structure)*100)/100;opt.textContent=tariff.pitches[opt.value].label+' — '+(diff===0?'included':(diff>0?'+':'−')+money(Math.abs(diff)));}
       $('#sw-modules').textContent=actual.cols+' × '+actual.rows+' modules ('+actual.count+') · actual diameter '+actual.diameter.toFixed(2)+' m × '+actual.height.toFixed(2)+' m viewable height';
       $('#sw-service-note').textContent=service.description;
       $('#sw-structure').textContent=money(structure);$('#sw-price').textContent=money(total);
-      $('#sw-item-structure').textContent=money(structure);$('#sw-item-pitch').textContent=(modifier>0?'+':modifier<0?'−':'')+money(Math.abs(modifier));$('#sw-item-service').textContent=money(service.price);$('#sw-item-total').textContent=money(total);
+      $('#sw-item-structure').textContent=money(structure);$('#sw-item-pitch').textContent=(modifier>0?'+':modifier<0?'−':'')+money(Math.abs(modifier));$('#sw-item-service').textContent=money(service.price);$('#sw-item-total').textContent=money(total)+(custom?' + POA':'');
       root.querySelectorAll('[data-dim]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.dim===state.mode)));
       root.querySelectorAll('[data-field]').forEach(i=>{if(document.activeElement!==i)i.value=state[i.dataset.field].toFixed(i.dataset.field==='a'?0:1);});
       $('#sw-orbit').setAttribute('aria-pressed',String(state.mode==='orbit'));
@@ -261,14 +282,14 @@
     $('#sw-center').onclick=()=>{state.cx=0;state.cz=0;selectMode('cockpit');};
     $('#sw-orbit').onclick=()=>{state.mode='orbit';points.clear();gesture=null;finishDraw();sync();};
     $('#sw-precision').onclick=()=>{const p=$('#sw-fields');p.hidden=!p.hidden;$('#sw-precision').setAttribute('aria-expanded',String(!p.hidden));};
-    $('#sw-reset').onclick=()=>{$('#sw-pitch').value='p2.5';$('#sw-service').value='self';Object.assign(state,{d:3.5,a:180,h:2.4,b:0,cx:0,cz:0,mode:'orbit',yaw:-.48,pitch:.44,zoom:1,view:'3d'});sync();};
+    $('#sw-reset').onclick=()=>{$('#sw-pitch').value='p2.5';$('#sw-service').value='self';$('#sw-controller').value='complete';$('#sw-spares').value='0';$('#sw-custom-spares').value='5';$('#sw-warranty').value='standard';Object.assign(state,{d:3.5,a:180,h:2.4,b:0,cx:0,cz:0,mode:'orbit',yaw:-.48,pitch:.44,zoom:1,view:'3d'});sync();};
     async function selectModel(){const token=++loadToken;realModel=null;$('#sw-model-status').textContent='Loading original planning mesh…';draw();try{const m=await window.swLoadModel($('#sw-model-type').value);if(token!==loadToken)return;realModel=m;state.cx=0;state.cz=0;state.mode='orbit';$('#sw-model-status').textContent=m.width.toFixed(2)+' m wide × '+m.depth.toFixed(2)+' m deep · reduced-detail CAD preview'+(m.width>state.d?' · wider than current screen diameter':'');sync();}catch(e){if(token!==loadToken)return;$('#sw-model-status').textContent='Model unavailable: '+e.message;console.error(e);}}
     $('#sw-model-type').addEventListener('change',selectModel);
-    $('#sw-pitch').addEventListener('change',sync);$('#sw-service').addEventListener('change',sync);
+    $('#sw-pitch').addEventListener('change',sync);$('#sw-service').addEventListener('change',sync);for(const id of ['controller','spares','custom-spares','warranty'])$('#sw-'+id).addEventListener('change',sync);$('#sw-custom-spares').addEventListener('change',()=>{$('#sw-custom-spares').value=Math.max(1,Math.min(100,Math.round(Number($('#sw-custom-spares').value)||5)));sync();});
     $('#sw-quote-form').addEventListener('submit',async e=>{
       e.preventDefault();const form=e.currentTarget;if(!form.reportValidity())return;
       const btn=$('#sw-send'),status=$('#sw-quote-status');if(btn.disabled)return;btn.disabled=true;status.textContent='Sending your estimate…';
-      const payload={email:$('#sw-email').value,contact:form.querySelector('input[name=contact]:checked').value,website:$('#sw-company-web').value,token:$('#sw-quote-token').value,diameter:state.d,arc:state.a,top:state.h,bottom:state.b,cx:state.cx,cz:state.cz,model:$('#sw-model-type').value,pitch:$('#sw-pitch').value,service:$('#sw-service').value};
+      const payload={email:$('#sw-email').value,contact:form.querySelector('input[name=contact]:checked').value,website:$('#sw-company-web').value,token:$('#sw-quote-token').value,diameter:state.d,arc:state.a,top:state.h,bottom:state.b,cx:state.cx,cz:state.cz,model:$('#sw-model-type').value,pitch:$('#sw-pitch').value,service:$('#sw-service').value,controller:$('#sw-controller').value,spares:$('#sw-spares').value,customSpares:Math.max(1,Math.min(100,Math.round(Number($('#sw-custom-spares').value)||5))),warranty:$('#sw-warranty').value};
       try{const r=await fetch(location.pathname+'?action=quote',{method:'POST',headers:{'Content-Type':'application/json'},credentials:'same-origin',body:JSON.stringify(payload)});const data=await r.json();status.textContent=data.message||'Unable to send the quote. Please try again.';if(data.token)$('#sw-quote-token').value=data.token;if(!r.ok||!data.ok)status.style.color='#ffb1a3';else status.style.color='#9ff1b6';}
       catch(err){status.textContent='Unable to send the quote. Please try again or contact info@sim-worx.com.';status.style.color='#ffb1a3';}finally{btn.disabled=false;}
     });

@@ -11,8 +11,8 @@ LED = Path('.led-preview/simworx-led-preview-v30.php')
 # the review copy or rewrite any canonical page.
 PROJECTION = 'projection-screen-configurator-preview.html'
 TARGETS = {
-    'simworx-led-brand-review-v31.php': ROOT+'/admin/simworx-led-brand-review-v31.php',
-    'projection-screen-configurator-brand-review.html': ROOT+'/projection-screen-configurator-brand-review-v74.html',
+    'simworx-led-brand-review-v32.php': ROOT+'/admin/simworx-led-brand-review-v32.php',
+    'simworx-projection-brand-review-v2.html': ROOT+'/admin/simworx-projection-brand-review-v2.html',
 }
 def sha(data): return hashlib.sha256(data).hexdigest()
 def get(url):
@@ -36,7 +36,7 @@ def transform(source, kind):
             ('Make each choice with a little help.','Choose the right LED system.'),
             ('Start with the shape.','Choose your screen shape.'),
             ('Build your complete system.','Configure your equipment.'),
-            ('Review version 30 · Configure your LED visual system.','Brand review version 31 · LED configurator.')
+            ('Review version 30 · Configure your LED visual system.','Brand review version 32 · LED configurator.')
         ],
         'projection':[
             ('Projection Screen Configurator','Configure your projection screen.'),
@@ -53,8 +53,12 @@ def transform(source, kind):
         for old,new in changes: chunks[i]=chunks[i].replace('>'+old+'<','>'+new+'<')
     doc=''.join(chunks)
     css=Path('.visual-brand-review/review.css').read_text()
-    head=re.search(r'</head\s*>',doc,re.I)
-    if not head: raise ValueError('Head not found')
+    # Match the document head immediately preceding its real body, rather
+    # than an earlier head string embedded inside a generated quote/template.
+    heads=list(re.finditer(r'</head\s*>\s*<body\b[^>]*>',doc,re.I))
+    if kind=='led': heads=[m for m in heads if 'class="led-page"' in m.group(0)]
+    if not heads: raise ValueError('Real document head/body boundary missing')
+    head=heads[-1]
     doc=doc[:head.start()]+'<meta name="robots" content="noindex,nofollow,noarchive"><style id="'+marker+'">'+css+'</style>\n'+doc[head.start():]
     if kind=='projection':
         shell=re.search(r'<main\b[^>]*class=["\x27][^"\x27]*led-shell[^>]*>',doc,re.I)
@@ -105,7 +109,7 @@ def publish():
         if any(sha(read(f,path))!=digest for path,digest in baseline.items()): raise ValueError('Protected live source changed concurrently')
     for target in TARGETS.values():
         url=BASE+target.removeprefix(ROOT)
-        html=get(url+'?brand-review=1')
+        html=get(url)
         if b'visual-brand-review-v1' not in html or b'led-running-total' not in html: raise ValueError('Review URL missing expected content: '+url)
         print('VERIFIED REVIEW:',url)
 if __name__=='__main__':

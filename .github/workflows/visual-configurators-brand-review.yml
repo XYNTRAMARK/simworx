@@ -1,0 +1,32 @@
+name: Visual configurator brand review (development only)
+on:
+  push:
+    branches: [preview/visual-configurators-brand-review]
+    paths:
+      - '.visual-brand-review/**'
+      - '.github/workflows/visual-configurators-brand-review.yml'
+permissions:
+  contents: read
+concurrency:
+  group: simworx-visual-brand-review-only
+  cancel-in-progress: false
+jobs:
+  review:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build and verify both development copies
+        run: python3 .visual-brand-review/build.py build
+      - name: Save review files
+        uses: actions/upload-artifact@v4
+        with:
+          name: visual-configurators-brand-review
+          path: visual-brand-review-output/
+          if-no-files-found: error
+      - name: Upload new review copies only and verify protected public files
+        env:
+          FTP_HOST: ${{ secrets.FTP_HOST }}
+          FTP_USERNAME: ${{ secrets.FTP_USERNAME }}
+          FTP_PASSWORD: ${{ secrets.FTP_PASSWORD }}
+        run: python3 .visual-brand-review/build.py publish

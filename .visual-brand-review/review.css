@@ -1,0 +1,51 @@
+/* Sim-Worx review skin — shared with the DA62 product configurator.
+   Scoped to the configuration workbench; does not change calculation code,
+   form handlers, 3D rendering, global navigation or print documents. */
+@media screen {
+.led-shell {--review-ink:#101c2a;--review-dark:#111a23;--review-gold:#ffbf00;--review-green:#146c43;--review-green-bg:#e7f5eb;--review-amber:#fff8df;--review-line:#d5dce3;color:var(--review-ink);font-family:"Segoe UI",Arial,sans-serif}
+body:has(.led-shell){background:#f2f5f8}
+.led-shell .led-intro {padding:30px 32px 32px;background:#090f16;color:white;border-bottom:4px solid var(--review-gold);border-radius:8px;margin:12px 0 22px}
+.led-shell .led-intro h1{font-family:inherit!important;font-size:clamp(34px,5vw,58px)!important;font-weight:850!important;line-height:1.04;letter-spacing:-.045em;color:#fff!important;margin:10px 0 14px}
+.led-shell .led-intro>p,.led-shell .led-intro-meta{color:#dce4ec!important;font-size:15px;line-height:1.55}
+.led-shell .led-intro .led-eyebrow,.led-shell .led-intro .led-step{color:var(--review-gold)!important}
+.led-shell .led-intro .led-pricing-notice{color:#665b3a!important;font-size:12px}
+.led-shell .led-step,.led-shell .led-eyebrow{font-size:11px!important;letter-spacing:.11em;font-weight:800;color:#765500}
+.led-shell .led-buyer-intro{background:white;border:1px solid var(--review-line);border-left:4px solid var(--review-gold);border-radius:8px;padding:18px 22px}
+.led-shell .led-buyer-intro h2,.led-shell .led-panel h2,.led-shell .led-shape-bar h2,.led-shell .led-viewer-head h2{color:var(--review-ink);font-size:clamp(20px,2.4vw,25px)!important;letter-spacing:-.025em;font-weight:800!important;line-height:1.18}
+.led-shell .led-section-title h2{font-size:clamp(24px,3vw,32px)!important;font-weight:850;letter-spacing:-.035em}
+.led-shell .led-estimate-bar{background:var(--review-dark)!important;color:white!important;border:0!important;border-bottom:3px solid var(--review-gold)!important;border-radius:7px;box-shadow:0 6px 22px #0003;position:sticky!important;top:var(--sw-header-h,0px)!important;z-index:50;padding:12px 20px;gap:12px}
+.led-shell .led-running-price{border:0!important;padding:0!important;min-width:0}
+.led-shell .led-running-price>strong{color:var(--review-gold)!important;font-size:clamp(27px,4vw,38px)!important;letter-spacing:-.045em;line-height:1.1;font-weight:850;max-width:none!important}
+.led-shell .led-running-price>span,.led-shell .led-running-price>small,.led-shell .led-estimate-bar label,.led-shell .led-currency-reference{color:#dce4ec!important;font-size:11px!important}
+.led-shell .led-estimate-bar select{background:#1d2935!important;color:white!important;border:1px solid #718094!important;min-height:44px;font-weight:700}
+.led-shell .led-panel,.led-shell .led-shape-bar,.led-shell .led-preview-panel,.led-shell .led-price-card,.led-shell .led-option-group,.led-shell .projection-material-bar{border:1px solid var(--review-line);border-radius:8px;background:#fff;box-shadow:0 3px 9px #111a2307}
+.led-shell .led-price-card{border:2px solid #c9d2db;background:#fff}
+.led-shell .led-price-card h3{font-size:clamp(26px,3vw,36px);font-weight:850;color:var(--review-ink)}
+.led-shell :is(.led-button,.led-viewer-buttons button,.projection-view-tabs button,.projection-projector-tabs button,.guided-steps button){font-family:inherit!important;font-size:13px!important;font-weight:750!important;border-radius:6px;min-height:44px;line-height:1.25}
+.led-shell .led-primary,.led-shell button.led-primary,.led-shell a.led-primary{background:var(--review-gold)!important;color:#101820!important;border-color:var(--review-gold)!important}
+.led-shell .led-primary:hover:not(:disabled){background:#ffdb65!important}
+.led-shell .led-outline,.led-shell .led-viewer-buttons button,.led-shell .projection-view-tabs button,.led-shell .projection-projector-tabs button{border:1px solid #aebac6!important;background:white;color:var(--review-ink)}
+.led-shell .led-shapes label,.led-shell .led-option-choice,.led-shell .projection-material-choices label,.led-shell .projection-projector-card{border:1px solid #d5bc63!important;background:var(--review-amber)!important;border-radius:7px;box-shadow:none;padding-block:12px;transition:background .12s,border-color .12s}
+.led-shell .led-shapes label:has(input:checked),.led-shell .led-option-choice:has(input:checked),.led-shell .led-option-choice[data-selected="true"],.led-shell .led-option-choice.is-selected,.led-shell .projection-material-choices label:has(input:checked),.led-shell .projection-projector-card[data-selected="true"],.led-shell .led-outline[aria-pressed="true"],.led-shell .projection-view-tabs button[aria-pressed="true"],.led-shell .projection-projector-tabs button[aria-pressed="true"],.led-shell .guided-steps button[aria-current="step"]{border:2px solid var(--review-green)!important;background:var(--review-green-bg)!important;color:#104b31!important;box-shadow:none!important}
+.led-shell .led-shapes label:has(input:checked),.led-shell .led-option-choice:has(input:checked),.led-shell .projection-material-choices label:has(input:checked){outline:1px solid var(--review-green);outline-offset:-1px;border-width:1px!important}
+.led-shell .led-shapes b,.led-shell .led-option-choice strong,.led-shell .led-option-choice b,.led-shell .led-option-choice label{font-size:14px!important;font-weight:750}
+.led-shell .led-shapes small,.led-shell .led-option-choice small,.led-shell .led-help,.led-shell .led-section-help,.led-shell .led-preview-note p{font-size:12px!important;line-height:1.55}
+.led-shell .led-control-head,.led-shell .led-field label,.led-shell .projection-form-grid label{font-size:13px!important;font-weight:750!important}
+.led-shell :is(input[type=number],input[type=text],input[type=email],select,textarea){font-size:14px!important}
+.led-shell input[type=range],.led-shell input[type=checkbox],.led-shell input[type=radio]{accent-color:var(--review-green)!important}
+.led-shell :is(button,input,select,a,textarea):focus-visible{outline:3px solid #006e9d!important;outline-offset:3px}
+.led-shell .led-text-link,.led-shell .led-profile-link{font-size:13px!important;font-weight:700}
+.led-shell .led-preview-notice,.led-shell .brand-review-notice{background:#fff8df;color:#654b00;border:1px solid #ddc273;border-radius:6px;padding:10px 14px;font-size:12px;margin:10px 0}
+.led-shell .brand-review-notice{font-weight:700}
+.led-shell button:disabled,.led-shell .led-option-choice:has(input:disabled){opacity:.6;cursor:not-allowed}
+@media(max-width:780px){
+.led-shell .led-intro{padding:22px 18px;margin-top:8px}
+.led-shell .led-intro>p{font-size:14px}
+.led-shell .led-estimate-bar{padding:10px 12px!important;gap:7px!important;flex-wrap:wrap}
+.led-shell .led-running-price>strong{font-size:28px!important}
+.led-shell .led-estimate-bar select{min-height:38px}
+.led-shell .led-running-price>small,.led-shell .led-currency-reference{font-size:10px!important}
+.led-shell .led-button{min-height:44px;white-space:normal}
+.led-shell .led-shape-bar,.led-shell .led-panel{padding:16px}
+}
+}

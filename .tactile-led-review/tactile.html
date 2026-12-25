@@ -42,13 +42,47 @@
     #sw-tactile-select .quote-section .note{font-size:11px;color:#aab8c3;margin:0}
     #sw-tactile-select .quote-section #sw-quote-status{font-size:13px;min-height:14px}
     #sw-tactile-select .bottom{padding:0 12px 12px;font-size:11px;color:#aab8c3}
+    #sw-tactile-select .desktop-preview,#sw-tactile-select .desktop-options{min-width:0}
+    @media(min-width:900px){
+      #sw-tactile-select{padding:20px 24px 40px}
+      #sw-tactile-select .phone{max-width:1440px;border-radius:14px;display:grid;grid-template-columns:minmax(0,1.57fr) minmax(360px,1fr);gap:0 0}
+      #sw-tactile-select .top{grid-column:1/-1;display:grid;grid-template-columns:minmax(230px,1.15fr) minmax(230px,1fr) minmax(250px,1fr);align-items:center;gap:22px;padding:18px 26px;min-height:91px;border-radius:13px 13px 0 0}
+      #sw-tactile-select .topline{align-items:flex-start;flex-direction:column;font-size:18px;gap:4px;letter-spacing:1.5px}
+      #sw-tactile-select .topline span:last-child{font-size:11px;color:#b5c3cc;letter-spacing:2px}
+      #sw-tactile-select .estimate{margin:0;justify-content:space-between;border-left:1px solid #394651;padding-left:20px}
+      #sw-tactile-select .estimate small{display:block;font-size:12px;line-height:1.35}
+      #sw-tactile-select .estimate strong{font-size:25px}
+      #sw-tactile-select .estimate:last-child strong{font-size:30px}
+      #sw-tactile-select .desktop-preview{position:sticky;top:96px;align-self:start;padding:22px 20px 18px;min-width:0}
+      #sw-tactile-select .desktop-options{border-left:1px solid #394651;padding:12px 24px 24px;background:#141f29;border-radius:0 0 13px 0}
+      #sw-tactile-select .model-picker{padding:0 0 14px;gap:12px;font-size:14px}
+      #sw-tactile-select .model-picker select{max-width:280px}
+      #sw-tactile-select #sw-model-status{font-size:12px}
+      #sw-tactile-select .scene{height:clamp(290px,calc(100dvh - 350px),650px);border-radius:10px;border:1px solid #405365;overflow:hidden}
+      #sw-tactile-select .viewbtn{top:14px;left:14px;gap:8px}
+      #sw-tactile-select .viewbtn button{min-width:60px;font-size:13px}
+      #sw-tactile-select .dims{margin:15px 0;gap:9px;grid-template-columns:repeat(3,minmax(0,1fr))}
+      #sw-tactile-select .dims button{min-height:65px;padding:10px 13px}
+      #sw-tactile-select .dims span{font-size:12px}
+      #sw-tactile-select .dims b{font-size:22px}
+      #sw-tactile-select .toolrow{padding:0;gap:10px}
+      #sw-tactile-select .precision{padding:16px 0 0}
+      #sw-tactile-select .quote-section{border-top:none;margin:0;padding:14px 0;gap:10px}
+      #sw-tactile-select .quote-section h2{font-size:24px;letter-spacing:.7px;margin-bottom:6px}
+      #sw-tactile-select .quote-section label{font-size:14px}
+      #sw-tactile-select .quote-section .note{font-size:12px;line-height:1.45}
+      #sw-tactile-select .quote-section select{min-height:48px}
+      #sw-tactile-select .quote-section .line-item{font-size:14px;padding:3px 0}
+      #sw-tactile-select #sw-quote-form{border-top:1px solid #394651;margin-top:18px;padding-top:24px}
+    }
+    @media(min-width:1200px){#sw-tactile-select .dims{grid-template-columns:repeat(6,minmax(0,1fr))}#sw-tactile-select .dims button{padding:9px}#sw-tactile-select .dims b{font-size:19px}}
   </style>
   <div class="phone">
     <div class="top">
       <div class="topline"><span>SIM-WORX / LED</span><span>3D CONFIGURATOR</span></div>
       <div class="estimate"><div><small>LED screen — P2.5 reference</small><br><span id="sw-area">13.2 m² screen</span></div><strong id="sw-structure">—</strong></div><div class="estimate"><small><span id="sw-top-total-label">Estimated total</span> · excl. VAT &amp; delivery</small><strong id="sw-price" aria-live="polite">—</strong></div>
     </div>
-    <div class="model-picker"><label for="sw-model-type">Cockpit model</label><select id="sw-model-type"><option value="light-twin">Light twin cockpit</option><option value="helicopter">H135 helicopter</option><option value="fighter">F16 Block 52</option><option value="airliner">A320 airliner</option><option value="car">Car / racing cockpit</option></select><span id="sw-model-status" role="status">Loading model…</span></div><div class="scene">
+    <div class="desktop-preview"><div class="model-picker"><label for="sw-model-type">Cockpit model</label><select id="sw-model-type"><option value="light-twin">Light twin cockpit</option><option value="helicopter">H135 helicopter</option><option value="fighter">F16 Block 52</option><option value="airliner">A320 airliner</option><option value="car">Car / racing cockpit</option></select><span id="sw-model-status" role="status">Loading model…</span></div><div class="scene">
       <canvas id="sw-canvas" aria-label="Interactive schematic curved LED screen. Drag a highlighted grip to change the selected dimension, or use the precision controls."></canvas>
       <div class="viewbtn"><button data-view="3d" aria-pressed="true">3D</button><button data-view="top" aria-pressed="false">TOP</button><button data-view="front" aria-pressed="false">FRONT</button><button data-view="side" aria-pressed="false">SIDE</button></div>
       <div class="angle" id="sw-angle">Yaw 332° · Pitch 25°</div><div class="hint" id="sw-hint">Drag sideways or vertically · pinch to zoom</div>
@@ -70,7 +104,7 @@
       <label>Cockpit L/R (m)<input data-field="cx" type="number" step="0.1" min="-1.2" max="1.2" value="0"></label>
       <label>Cockpit F/B (m)<input data-field="cz" type="number" step="0.1" min="-1.2" max="1.2" value="0"></label>
     </div>
-    <section class="quote-section" aria-label="Pixel pitch and services">
+    </div><div class="desktop-options"><section class="quote-section" aria-label="Pixel pitch and services">
 <h2>LED SYSTEM OPTIONS</h2>
 <label for="sw-pitch">LED pixel pitch</label>
 <select id="sw-pitch"><option value="p2.5">P2.5</option><option value="p2">P2</option><option value="p1.86">P1.86</option><option value="p1.538">P1.538</option><option value="p1.25">P1.25</option><option value="p0.9">P0.9</option></select>
@@ -112,7 +146,7 @@
       <button type="submit" id="sw-send">Email my quote</button>
       <div id="sw-quote-status" role="status" aria-live="polite"></div>
       <p class="note">We use your email to send your quote. If you choose info only, no sales contact will be requested.</p>
-    </form>
+    </form></div>
   </div>
   <script>
     (()=>{const root=document.getElementById('sw-tactile-select'), c=root.querySelector('canvas'),ctx=c.getContext('2d');
@@ -124,7 +158,7 @@
     function finishDraw(){if(frame){cancelAnimationFrame(frame);frame=0;}interacting=false;draw();}
     function setDim(k,v){let [lo,hi,step]=bounds[k];if(k==='h')lo=Math.max(lo,state.b+.8);if(k==='b')hi=Math.min(hi,state.h-.8);state[k]=Math.round(clamp(v,lo,hi)/step)*step;sync();}
     const tariff={"pitches":{"p2.5":{"label":"P2.5","w":0.32,"h":0.16,"unit":42.74474352,"spareUnit":42.74474352},"p2":{"label":"P2","w":0.32,"h":0.16,"unit":50.75938293,"spareUnit":50.75938293},"p1.86":{"label":"P1.86","w":0.32,"h":0.16,"unit":54.766702634999994,"spareUnit":54.766702634999994},"p1.538":{"label":"P1.538","w":0.32,"h":0.16,"unit":73.467527925,"spareUnit":73.467527925},"p1.25":{"label":"P1.25","w":0.32,"h":0.16,"unit":114.87649821,"spareUnit":114.87649821},"p0.9":{"label":"P0.9","w":0.24,"h":0.12,"unit":260.475780825,"spareUnit":260.475780825}},"services":{"self":{"label":"Customer installation, software & warping","price":0,"description":"You supply the warp software and handle screen assembly and calibration. No Simworx service charge."},"spain":{"label":"Spain assembly & calibration — licence included","price":3500,"description":"Software licence, screen assembly, calibration and dismantling in Spain included. Shipping and export packing are additional."},"onsite":{"label":"Onsite installation & warping — licence included","price":5000,"description":"Screen assembly, software licence and image calibration at your site included. Shipping, flights, travel, accommodation and expenses are additional."}},"controller":{"complete":{"label":"Sim-Worx system controller","price":2226.29,"provisional":true},"integration":{"label":"Customer-supplied compatible controller","price":0,"provisional":false}},"warranty":{"standard":{"label":"Standard cover","price":0,"provisional":false},"extended":{"label":"5-year extended warranty","price":1335.77,"provisional":true}}};
-    const money=v=>'€'+v.toLocaleString('en-IE',{minimumFractionDigits:2,maximumFractionDigits:2});
+    const money=v=>'€'+(v===0?0:v).toLocaleString('en-IE',{minimumFractionDigits:2,maximumFractionDigits:2});
     function layout(id){const t=tariff.pitches[id],cols=Math.max(1,Math.round(Math.PI*state.d*state.a/360/t.w)),rows=Math.max(1,Math.round((state.h-state.b)/t.h));return {cols,rows,count:cols*rows,diameter:cols*t.w*360/(Math.PI*state.a),height:rows*t.h,area:cols*rows*t.w*t.h,price:Math.round(cols*rows*t.unit*100)/100};}
     function sync(){
       $('#sw-d').textContent=state.d.toFixed(1)+' m';$('#sw-a').textContent=state.a+'°';$('#sw-h').textContent=state.h.toFixed(1)+' m';
@@ -146,7 +180,7 @@
       root.querySelectorAll('[data-dim]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.dim===state.mode)));
       root.querySelectorAll('[data-field]').forEach(i=>{if(document.activeElement!==i)i.value=state[i.dataset.field].toFixed(i.dataset.field==='a'?0:1);});
       $('#sw-orbit').setAttribute('aria-pressed',String(state.mode==='orbit'));
-      $('#sw-hint').textContent=state.mode==='orbit'?'One finger: free orbit · two fingers: zoom':state.mode==='cockpit'?'Drag yellow grip to move · elsewhere to orbit':state.mode==='h'||state.mode==='b'?'Drag yellow grip to resize · elsewhere to orbit':'Yellow grip / pinch: resize · elsewhere: orbit';
+      $('#sw-hint').textContent=state.mode==='orbit'?(window.matchMedia('(pointer:fine)').matches?'Drag to rotate in yaw and pitch · scroll to zoom':'One finger: free orbit · two fingers: zoom'):state.mode==='cockpit'?'Drag yellow grip to move · elsewhere to orbit':state.mode==='h'||state.mode==='b'?'Drag yellow grip to resize · elsewhere to orbit':'Yellow grip / pinch: resize · elsewhere: orbit';
       root.querySelectorAll('[data-view]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.view===state.view)));requestDraw();
     }
     function draw(){
@@ -275,6 +309,7 @@
       c.addEventListener('touchend',e=>{e.preventDefault();for(const t of e.changedTouches){move(t.identifier,pos(t));end(t.identifier);}},{passive:false});
       c.addEventListener('touchcancel',e=>{for(const t of e.changedTouches)end(t.identifier,true);},{passive:false});
     }
+    c.addEventListener('wheel',e=>{e.preventDefault();state.zoom=clamp(state.zoom*Math.exp(-e.deltaY*.0015),.55,1.65);requestDraw();},{passive:false});
     window.addEventListener('blur',()=>{points.clear();gesture=null;finishDraw();});
     root.querySelectorAll('[data-dim]').forEach(b=>b.onclick=()=>{selectMode(b.dataset.dim);});
     root.querySelectorAll('[data-view]').forEach(b=>b.onclick=()=>{state.view=b.dataset.view;const preset={top:[0,Math.PI/2],front:[0,0],side:[Math.PI/2,0],'3d':[-.48,.44]}[state.view];[state.yaw,state.pitch]=preset;state.mode='orbit';sync();});

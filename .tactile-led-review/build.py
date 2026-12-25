@@ -3,7 +3,7 @@ import json,re,sys,hashlib,io,importlib.util,subprocess
 from urllib.request import urlopen,Request
 ROOT=Path('.tactile-led-review')
 OUTPUT=Path('tactile-led-review-output')
-FILENAME='simworx-tactile-led-review-v2.php'
+FILENAME='simworx-tactile-led-review-v3.php'
 TARGET='/htdocs/admin/'+FILENAME
 spec=importlib.util.spec_from_file_location('brand',Path('.visual-brand-review/build.py'))
 brand=importlib.util.module_from_spec(spec);spec.loader.exec_module(brand)
@@ -20,7 +20,7 @@ def build():
         for dep in re.findall(r'["\']projection:([^"\']+)["\']',v):
             if dep not in models: raise ValueError('Missing model dependency: '+dep)
     payload=json.dumps({'modules':models,'references':data['reference']['simulatorReferences']},separators=(',',':')).replace('</','<\\/')
-    html='<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><meta name="robots" content="noindex,nofollow,noarchive"><title>Sim-Worx Tactile LED Review</title><style>body{margin:0;background:#101820;font-family:Arial,sans-serif}</style></head><body><script id="sw-mesh-data" type="application/json">'+payload+'</script><script>'+ (ROOT/'loader.js').read_text()+'</script>'+ (ROOT/'tactile.html').read_text()+'</body></html>'
+    html='<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="<?php echo (($_GET["desktop"]??"")==="1")?"width=1280":"width=device-width, initial-scale=1, viewport-fit=cover"; ?>"><meta name="robots" content="noindex,nofollow,noarchive"><title>Sim-Worx Tactile LED Review</title><style>body{margin:0;background:#101820;font-family:Arial,sans-serif}</style></head><body><script id="sw-mesh-data" type="application/json">'+payload+'</script><script>'+ (ROOT/'loader.js').read_text()+'</script>'+ (ROOT/'tactile.html').read_text()+'</body></html>'
     OUTPUT.mkdir(exist_ok=True);(OUTPUT/FILENAME).write_text((ROOT/'quote.php').read_text()+html)
     subprocess.run(['php','-l',str(OUTPUT/FILENAME)],check=True)
     subprocess.run(['php',str(ROOT/'quote-test.php')],check=True)

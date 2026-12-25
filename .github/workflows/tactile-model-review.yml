@@ -1,0 +1,22 @@
+name: Tactile cockpit model development review
+on:
+  push:
+    branches: [preview/visual-configurators-brand-review]
+    paths:
+      - '.tactile-model-review/**'
+      - '.github/workflows/tactile-model-review.yml'
+permissions:
+  contents: read
+jobs:
+  preview:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - run: python3 .tactile-model-review/build.py build
+      - name: Publish new development preview only
+        env:
+          FTP_HOST: ${{ secrets.FTP_HOST }}
+          FTP_USERNAME: ${{ secrets.FTP_USERNAME }}
+          FTP_PASSWORD: ${{ secrets.FTP_PASSWORD }}
+        run: python3 .tactile-model-review/build.py publish

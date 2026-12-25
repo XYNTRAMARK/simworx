@@ -1,0 +1,278 @@
+<div id="sw-tactile-select" class="viz-dotted-background">
+  <style>
+    #sw-tactile-select{padding:10px;font-family:Arial,sans-serif}
+    #sw-tactile-select *{box-sizing:border-box}
+    #sw-tactile-select .phone{max-width:480px;margin:auto;background:#111a23;color:#f5f6f7;border:1px solid #394651;border-radius:20px;overflow:visible}
+    #sw-tactile-select .top{position:sticky;top:0;z-index:5;background:#111a23;padding:14px 16px 12px;border-radius:19px 19px 0 0;border-bottom:3px solid #ffbf00}
+    #sw-tactile-select .topline{display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:12px;letter-spacing:1px;color:#ffbf00;font-weight:700}
+    #sw-tactile-select .estimate{display:flex;align-items:center;justify-content:space-between;margin-top:8px;gap:10px}
+    #sw-tactile-select .estimate small{font-size:11px;color:#b5c3cc}
+    #sw-tactile-select .estimate strong{font-size:25px;color:#ffbf00;white-space:nowrap}
+    #sw-tactile-select .model-picker{display:flex;flex-wrap:wrap;gap:7px;align-items:center;padding:10px 12px;font-size:12px}#sw-tactile-select .model-picker select{flex:1;min-width:145px;background:#1a2934;color:white;border:1px solid #53616e;border-radius:6px;padding:10px;font-size:16px}#sw-tactile-select #sw-model-status{width:100%;color:#b5c3cc;font-size:11px}#sw-tactile-select .scene{position:relative;background:radial-gradient(ellipse at 50% 40%,#293b4c,#101820 72%);height:355px}
+    #sw-tactile-select canvas{width:100%;height:100%;display:block;touch-action:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;overscroll-behavior:contain;cursor:grab}#sw-tactile-select canvas:active{cursor:grabbing}
+    #sw-tactile-select .viewbtn{position:absolute;top:10px;left:10px;display:flex;gap:6px}
+    #sw-tactile-select button{border:1px solid #53616e;background:#1a2934;color:#fff;min-height:44px;padding:8px 10px;border-radius:7px;font:700 12px Arial,sans-serif;cursor:pointer}
+    #sw-tactile-select button[aria-pressed=true]{border-color:#ffbf00;color:#ffbf00;background:#292b24}
+    #sw-tactile-select .viewbtn button{min-height:44px;padding:8px}
+    #sw-tactile-select .angle{position:absolute;bottom:32px;left:10px;padding:5px 8px;border-radius:4px;background:#111a23d9;font-size:12px;color:#ffbf00;pointer-events:none}
+    #sw-tactile-select .hint{position:absolute;bottom:5px;left:0;right:0;text-align:center;pointer-events:none;color:#b8c5ce;font-size:11px;padding:6px;background:#111a23aa}
+    #sw-tactile-select .dims{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px;margin:12px}
+    #sw-tactile-select .dims button{text-align:left;padding:9px 8px;min-height:60px;border-color:#c09016}
+    #sw-tactile-select .dims button[aria-pressed=true]{border-color:#68db89;background:#173c2b;color:#9ff1b6}
+    #sw-tactile-select .dims span{display:block;font-weight:400;font-size:11px;margin-bottom:5px}
+    #sw-tactile-select .dims b{display:block;font-size:19px}
+    #sw-tactile-select .toolrow{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:0 12px 12px}
+    #sw-tactile-select .toolrow button{flex:1}
+    #sw-tactile-select .precision{padding:0 12px 12px;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px}
+    #sw-tactile-select .precision[hidden]{display:none}
+    #sw-tactile-select .precision label{font-size:11px;color:#b5c3cc}
+    #sw-tactile-select input{display:block;width:100%;margin-top:5px;padding:10px 5px;border:1px solid #53616e;border-radius:5px;background:#16232d;color:#fff;font-size:16px}
+    #sw-tactile-select .quote-section{border-top:1px solid #394651;margin:4px 12px;padding:14px 0;display:grid;gap:9px}
+    #sw-tactile-select .quote-section h2{margin:0;font-size:17px;color:#ffbf00;letter-spacing:.3px}
+    #sw-tactile-select .quote-section label{font-size:12px;font-weight:bold}
+    #sw-tactile-select .quote-section select,#sw-tactile-select .quote-section input[type=email]{width:100%;padding:12px;background:#16232d;color:#fff;border:1px solid #a78425;border-radius:6px;margin:0;font-size:16px}
+    #sw-tactile-select .quote-section .line-item{display:flex;justify-content:space-between;gap:10px;align-items:center;font-size:12px;color:#d2dce2}
+    #sw-tactile-select .quote-section .line-item strong{color:#ffbf00;white-space:nowrap}
+    #sw-tactile-select .quote-section .preference{display:grid;gap:6px}
+    #sw-tactile-select .quote-section .preference label{display:flex;gap:9px;align-items:center;border:1px solid #a78425;border-radius:6px;padding:12px;color:#fff;font-size:13px;min-height:44px}
+    #sw-tactile-select .quote-section .preference label:has(input:checked){background:#173c2b;border-color:#68db89;color:#a9f1ba}
+    #sw-tactile-select .quote-section .preference input{width:18px;height:18px;margin:0;accent-color:#68db89}
+    #sw-tactile-select .quote-section button[type=submit]{background:#ffbf00;color:#111a23;font-size:15px;border:0}
+    #sw-tactile-select .quote-section button[disabled]{opacity:.55}
+    #sw-tactile-select .quote-section .note{font-size:11px;color:#aab8c3;margin:0}
+    #sw-tactile-select .quote-section #sw-quote-status{font-size:13px;min-height:14px}
+    #sw-tactile-select .bottom{padding:0 12px 12px;font-size:11px;color:#aab8c3}
+  </style>
+  <div class="phone">
+    <div class="top">
+      <div class="topline"><span>SIM-WORX / LED</span><span>3D CONFIGURATOR</span></div>
+      <div class="estimate"><div><small>LED screen — P2.5 reference</small><br><span id="sw-area">13.2 m² screen</span></div><strong id="sw-structure">—</strong></div><div class="estimate"><small>Estimated total · excl. VAT &amp; delivery</small><strong id="sw-price" aria-live="polite">—</strong></div>
+    </div>
+    <div class="model-picker"><label for="sw-model-type">Cockpit model</label><select id="sw-model-type"><option value="light-twin">Light twin cockpit</option><option value="helicopter">H135 helicopter</option><option value="fighter">F16 Block 52</option><option value="airliner">A320 airliner</option><option value="car">Car / racing cockpit</option></select><span id="sw-model-status" role="status">Loading model…</span></div><div class="scene">
+      <canvas id="sw-canvas" aria-label="Interactive schematic curved LED screen. Drag a highlighted grip to change the selected dimension, or use the precision controls."></canvas>
+      <div class="viewbtn"><button data-view="3d" aria-pressed="true">3D</button><button data-view="top" aria-pressed="false">TOP</button><button data-view="front" aria-pressed="false">FRONT</button><button data-view="side" aria-pressed="false">SIDE</button></div>
+      <div class="angle" id="sw-angle">Yaw 332° · Pitch 25°</div><div class="hint" id="sw-hint">Drag sideways or vertically · pinch to zoom</div>
+    </div>
+    <div class="dims">
+      <button data-dim="d" aria-pressed="false"><span>Diameter</span><b id="sw-d">3.5 m</b></button>
+      <button data-dim="a" aria-pressed="false"><span>Screen arc</span><b id="sw-a">180°</b></button>
+      <button data-dim="h" aria-pressed="false"><span>Screen top</span><b id="sw-h">2.4 m</b></button>
+      <button data-dim="b" aria-pressed="false"><span>Screen bottom</span><b id="sw-b">0.0 m</b></button>
+      <button data-dim="cockpit" aria-pressed="false"><span>Cockpit position</span><b id="sw-cockpit">Centred</b></button>
+      <button id="sw-center"><span>Position</span><b style="font-size:15px">Centre cockpit</b></button>
+    </div>
+    <div class="toolrow"><button id="sw-orbit" aria-pressed="true">Orbit / zoom</button><button id="sw-precision" aria-expanded="false">Exact dimensions</button><button id="sw-reset">Reset</button></div>
+    <div class="precision" id="sw-fields" hidden>
+      <label>Diameter (m)<input data-field="d" type="number" step="0.1" min="2.5" max="6" value="3.5"></label>
+      <label>Arc (°)<input data-field="a" type="number" step="5" min="90" max="240" value="180"></label>
+      <label>Top (m)<input data-field="h" type="number" step="0.1" min="1.0" max="4" value="2.4"></label>
+      <label>Bottom (m)<input data-field="b" type="number" step="0.1" min="0" max="1.8" value="0"></label>
+      <label>Cockpit L/R (m)<input data-field="cx" type="number" step="0.1" min="-1.2" max="1.2" value="0"></label>
+      <label>Cockpit F/B (m)<input data-field="cz" type="number" step="0.1" min="-1.2" max="1.2" value="0"></label>
+    </div>
+    <section class="quote-section" aria-label="Pixel pitch and services">
+<h2>PIXEL PITCH &amp; CALIBRATION</h2>
+<label for="sw-pitch">LED pixel pitch</label>
+<select id="sw-pitch"><option value="p2.5">P2.5</option><option value="p2">P2</option><option value="p1.86">P1.86</option><option value="p1.538">P1.538</option><option value="p1.25">P1.25</option><option value="p0.9">P0.9</option></select>
+<p class="note" id="sw-modules"></p>
+<label for="sw-service">Installation &amp; warping service</label>
+<select id="sw-service"><option value="self">Self-install &amp; warp — €0</option><option value="spain">Sim-Worx calibration in Spain — €3,500</option><option value="onsite">Sim-Worx onsite installation &amp; warping — €5,000</option></select>
+<p class="note" id="sw-service-note"></p>
+<div class="line-item"><span>LED screen — P2.5 reference</span><strong id="sw-item-structure">—</strong></div>
+<div class="line-item"><span>Pixel pitch upgrade</span><strong id="sw-item-pitch">—</strong></div>
+<div class="line-item"><span>Installation &amp; calibration</span><strong id="sw-item-service">—</strong></div>
+<div class="line-item" style="border-top:1px solid #53616e;padding-top:9px;font-size:16px"><b>Estimated total</b><strong id="sw-item-total">—</strong></div>
+<p class="note">Screen price uses whole LED modules. Dimensions shown in the 3D view are requested dimensions; actual manufactured size is rounded to modules. NET of VAT, shipping, travel and expenses; other hardware and final engineering scope confirmed by quotation. Cockpit is for reference only.</p>
+</section>
+    <form class="quote-section" id="sw-quote-form">
+      <h2>EMAIL QUOTE TO YOURSELF</h2>
+      <label for="sw-email">Email address</label>
+      <input id="sw-email" name="email" type="email" autocomplete="email" required maxlength="254" placeholder="you@example.com">
+      <div class="preference" role="radiogroup" aria-label="Contact preference">
+        <label><input type="radio" name="contact" value="yes" required> Contact me — I'm interested</label>
+        <label><input type="radio" name="contact" value="no" required> Info only — don't contact me at this stage</label>
+      </div>
+      <input type="hidden" id="sw-quote-token" value="<?php echo htmlspecialchars($quoteToken,ENT_QUOTES,'UTF-8'); ?>">
+      <div style="position:absolute;left:-10000px;width:1px;height:1px;overflow:hidden" aria-hidden="true"><label>Leave empty<input type="text" id="sw-company-web" name="website" tabindex="-1" autocomplete="off"></label></div>
+      <button type="submit" id="sw-send">Email my quote</button>
+      <div id="sw-quote-status" role="status" aria-live="polite"></div>
+      <p class="note">We use your email to send your quote. If you choose info only, no sales contact will be requested.</p>
+    </form>
+  </div>
+  <script>
+    (()=>{const root=document.getElementById('sw-tactile-select'), c=root.querySelector('canvas'),ctx=c.getContext('2d');
+    const $=s=>root.querySelector(s), state={d:3.5,a:180,h:2.4,b:0,cx:0,cz:0,mode:'orbit',yaw:-0.48,pitch:0.44,zoom:1,view:'3d'};
+    const bounds={d:[2.5,6,.1],a:[90,240,5],h:[1,4,.1],b:[0,1.8,.1],cx:[-1.2,1.2,.1],cz:[-1.2,1.2,.1]};
+    let realModel=null,loadToken=0,frame=0,interacting=false;let W=300,H=320,points=new Map(),gesture=null,grip=null,hitTargets=[],projectPoint=null,projectScale=1;
+    const clamp=(n,min,max)=>Math.max(min,Math.min(max,n));
+    function requestDraw(){if(!frame)frame=requestAnimationFrame(()=>{frame=0;draw();});}
+    function finishDraw(){if(frame){cancelAnimationFrame(frame);frame=0;}interacting=false;draw();}
+    function setDim(k,v){let [lo,hi,step]=bounds[k];if(k==='h')lo=Math.max(lo,state.b+.8);if(k==='b')hi=Math.min(hi,state.h-.8);state[k]=Math.round(clamp(v,lo,hi)/step)*step;sync();}
+    const tariff={"pitches":{"p2.5":{"label":"P2.5","w":0.32,"h":0.16,"unit":42.74474352},"p2":{"label":"P2","w":0.32,"h":0.16,"unit":50.75938293},"p1.86":{"label":"P1.86","w":0.32,"h":0.16,"unit":54.766702634999994},"p1.538":{"label":"P1.538","w":0.32,"h":0.16,"unit":73.467527925},"p1.25":{"label":"P1.25","w":0.32,"h":0.16,"unit":114.87649821},"p0.9":{"label":"P0.9","w":0.24,"h":0.12,"unit":260.475780825}},"services":{"self":{"label":"Customer installation, software & warping","price":0,"description":"You supply the warp software and handle screen assembly and calibration. No Simworx service charge."},"spain":{"label":"Spain assembly & calibration — licence included","price":3500,"description":"Software licence, screen assembly, calibration and dismantling in Spain included. Shipping and export packing are additional."},"onsite":{"label":"Onsite installation & warping — licence included","price":5000,"description":"Screen assembly, software licence and image calibration at your site included. Shipping, flights, travel, accommodation and expenses are additional."}}};
+    const money=v=>'€'+v.toLocaleString('en-IE',{minimumFractionDigits:2,maximumFractionDigits:2});
+    function layout(id){const t=tariff.pitches[id],cols=Math.max(1,Math.round(Math.PI*state.d*state.a/360/t.w)),rows=Math.max(1,Math.round((state.h-state.b)/t.h));return {cols,rows,count:cols*rows,diameter:cols*t.w*360/(Math.PI*state.a),height:rows*t.h,area:cols*rows*t.w*t.h,price:Math.round(cols*rows*t.unit*100)/100};}
+    function sync(){
+      $('#sw-d').textContent=state.d.toFixed(1)+' m';$('#sw-a').textContent=state.a+'°';$('#sw-h').textContent=state.h.toFixed(1)+' m';
+      $('#sw-b').textContent=state.b.toFixed(1)+' m';
+      $('#sw-cockpit').textContent=Math.abs(state.cx)+Math.abs(state.cz)<.01?'Centred':Math.hypot(state.cx,state.cz).toFixed(1)+' m offset';
+      const selected=$('#sw-pitch').value,base=layout('p2.5'),actual=layout(selected),structure=base.price,modifier=Math.round((actual.price-structure)*100)/100,service=tariff.services[$('#sw-service').value],total=Math.round((actual.price+service.price)*100)/100;
+      $('#sw-area').textContent=actual.area.toFixed(1)+' m² · '+tariff.pitches[selected].label;
+      for(const opt of $('#sw-pitch').options){const diff=Math.round((layout(opt.value).price-structure)*100)/100;opt.textContent=tariff.pitches[opt.value].label+' — '+(diff===0?'included':(diff>0?'+':'−')+money(Math.abs(diff)));}
+      $('#sw-modules').textContent=actual.cols+' × '+actual.rows+' modules ('+actual.count+') · actual diameter '+actual.diameter.toFixed(2)+' m × '+actual.height.toFixed(2)+' m viewable height';
+      $('#sw-service-note').textContent=service.description;
+      $('#sw-structure').textContent=money(structure);$('#sw-price').textContent=money(total);
+      $('#sw-item-structure').textContent=money(structure);$('#sw-item-pitch').textContent=(modifier>0?'+':modifier<0?'−':'')+money(Math.abs(modifier));$('#sw-item-service').textContent=money(service.price);$('#sw-item-total').textContent=money(total);
+      root.querySelectorAll('[data-dim]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.dim===state.mode)));
+      root.querySelectorAll('[data-field]').forEach(i=>{if(document.activeElement!==i)i.value=state[i.dataset.field].toFixed(i.dataset.field==='a'?0:1);});
+      $('#sw-orbit').setAttribute('aria-pressed',String(state.mode==='orbit'));
+      $('#sw-hint').textContent=state.mode==='orbit'?'One finger: free orbit · two fingers: zoom':state.mode==='cockpit'?'Drag yellow grip to move · elsewhere to orbit':state.mode==='h'||state.mode==='b'?'Drag yellow grip to resize · elsewhere to orbit':'Yellow grip / pinch: resize · elsewhere: orbit';
+      root.querySelectorAll('[data-view]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.view===state.view)));requestDraw();
+    }
+    function draw(){
+      if(!ctx)return;ctx.clearRect(0,0,W,H);const rad=state.d/2, half=state.a*Math.PI/360,scale=Math.min((W-32)/(Math.max(state.d,realModel?.width||0)+0.65),(H-100)/Math.hypot(Math.max(state.h,realModel?.height||0),state.d*.7))*state.zoom;
+      const yaw=state.yaw,pitch=state.pitch,sy=Math.sin(yaw),cy=Math.cos(yaw),sp=Math.sin(pitch),cp=Math.cos(pitch);
+      $('#sw-angle').textContent='Yaw '+Math.round(((yaw*180/Math.PI)%360+360)%360)+'° · Pitch '+Math.round(pitch*180/Math.PI)+'°';
+      function view(x,y,z){let xx=x*cy-z*sy,zz=x*sy+z*cy,yy=y-state.h/2;return [xx,yy*cp+zz*sp,zz*cp-yy*sp];}
+      function p(x,y,z){const [xx,yy,depth]=view(x,y,z);const f=12/(12+depth);return [W/2+xx*scale*f,H*.51-yy*scale*f];}
+      function at(t,y){return p(rad*Math.sin(t),y,rad*Math.cos(t));} projectPoint=p;projectScale=scale;hitTargets=[];
+      function poly(arr,fill,stroke,width=1){ctx.beginPath();arr.forEach((v,i)=>i?ctx.lineTo(...v):ctx.moveTo(...v));ctx.closePath();if(fill){ctx.fillStyle=fill;ctx.fill();}if(stroke){ctx.strokeStyle=stroke;ctx.lineWidth=width;ctx.stroke();}}
+      function line(arr,stroke,width=1){ctx.beginPath();arr.forEach((v,i)=>i?ctx.lineTo(...v):ctx.moveTo(...v));ctx.strokeStyle=stroke;ctx.lineWidth=width;ctx.stroke();}
+      const floor=rad+1;for(let i=-Math.floor(floor);i<=Math.floor(floor);i++){line([p(i,0,-floor),p(i,0,floor)],'#405365',.6);line([p(-floor,0,i),p(floor,0,i)],'#405365',.6);}
+      const panelLayout=layout($('#sw-pitch').value),n=Math.min(72,panelLayout.cols),ts=Array.from({length:n+1},(_,i)=>-half+i*2*half/n);
+      const faces=[];
+      function face(verts,fill,stroke='#617786',width=.7){let depth=0;const projected=verts.map(v=>{const [x,y,z]=view(...v);depth+=z;const f=12/(12+z);return [W/2+x*scale*f,H*.51-y*scale*f];});faces.push({projected,fill,stroke,width,depth:depth/verts.length});}
+      function world(t,y,r=rad){return [r*Math.sin(t),y,r*Math.cos(t)];}
+      function box(x0,y0,z0,x1,y1,z1,color){
+        const v=[[x0,y0,z0],[x1,y0,z0],[x1,y1,z0],[x0,y1,z0],[x0,y0,z1],[x1,y0,z1],[x1,y1,z1],[x0,y1,z1]];
+        const sides=[[0,1,2,3],[4,7,6,5],[0,4,5,1],[3,2,6,7],[0,3,7,4],[1,5,6,2]];
+        const rgb=color; sides.forEach((f,i)=>{const a=[.75,.85,.58,1,.85,.66][i];face(f.map(j=>v[j]),'rgb('+rgb.map(x=>Math.round(x*a)).join(',')+')','#8293a0',.7);});
+      }
+      // Curved screen with a dark rear frame, light inner surface, and continuous rim.
+      for(let i=0;i<n;i++){const t=ts[i],u=ts[i+1],m=(t+u)/2;
+        const facing=Math.cos(m+yaw)*Math.cos(pitch);
+        const light=Math.round(46+25*Math.cos(m+yaw)),rows=Math.min(25,panelLayout.rows);
+        const surface=facing>=0?'rgb('+light+','+(light+13)+','+(light+24)+')':'#283744';
+        for(let j=0;j<rows;j++){const y0=state.b+(state.h-state.b)*j/rows,y1=state.b+(state.h-state.b)*(j+1)/rows;face([world(t,y0),world(u,y0),world(u,y1),world(t,y1)],surface,facing>=0?'#566c7c':'#415563',.55);}
+        for(const y of [state.b,state.h-.035])face([world(t,y),world(u,y),world(u,y+.07,rad+.035),world(t,y+.07,rad+.035)],'#485d6c','#8395a2',.55);
+        face([world(t,state.b),world(u,state.b),world(u,state.b+.065),world(t,state.b+.065)],'#354b5b','#667c89',.55);
+      }
+      for(const t of [-half,half]){const x=rad*Math.sin(t),z=rad*Math.cos(t);box(x-.035,0,z-.035,x+.035,state.h+.03,z+.035,[85,105,117]);}
+      if(realModel){for(const tr of (interacting&&realModel.fastTris?.length?realModel.fastTris:realModel.tris)){const verts=tr.v.map(v=>[v[0]+state.cx,v[1],v[2]+state.cz]);face(verts,tr.color,'',0);}}
+      faces.sort((a,b)=>b.depth-a.depth);faces.forEach(f=>poly(f.projected,f.fill,f.stroke,f.width));
+      grip=null;
+      // Object hit targets follow the projected geometry at every camera angle.
+      for(const t of ts){
+        hitTargets.push({mode:'h',point:at(t,state.h)});
+        hitTargets.push({mode:'b',point:at(t,state.b)});
+      }
+      if(realModel)for(const x of [-.3,0,.3])for(const z of [-.3,0,.3])hitTargets.push({mode:'cockpit',point:p(state.cx+x*realModel.width,realModel.height*.4,state.cz+z*realModel.depth)});
+      const gripLabel={h:'TOP',b:'BOTTOM',cockpit:'MOVE'};
+      if(state.mode==='h'||state.mode==='b'||state.mode==='cockpit'){
+        const k=state.mode;
+        if(k==='cockpit'){
+          const y=realModel?realModel.height*.55:.72;grip=p(state.cx,y,state.cz);
+          line([p(state.cx-.55,y,state.cz),p(state.cx+.55,y,state.cz)],'#ffbf00',3);
+          line([p(state.cx,y,state.cz-.55),p(state.cx,y,state.cz+.55)],'#ffbf00',3);
+        }else {
+          const y=k==='h'?state.h:state.b;
+          line(ts.map(t=>at(t,y)),'#ffbf00',3);
+          grip=at(0,y);
+        }
+        ctx.beginPath();ctx.arc(grip[0],grip[1],12,0,Math.PI*2);ctx.fillStyle='#ffbf00';ctx.fill();ctx.strokeStyle='#fff5cf';ctx.lineWidth=2;ctx.stroke();
+        ctx.font='bold 15px Arial';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillStyle='#111a23';ctx.fillText(k==='cockpit'?'✥':'↕',...grip);
+        const text=k==='cockpit'?gripLabel[k]:gripLabel[k]+' '+state[k].toFixed(1)+' m';
+        ctx.font='bold 12px Arial';const tw=ctx.measureText(text).width+14,x=clamp(grip[0],tw/2+3,W-tw/2-3),y=clamp(grip[1]-27,45,H-40);
+        ctx.fillStyle='#111a23';ctx.fillRect(x-tw/2,y-11,tw,22);ctx.fillStyle='#ffbf00';ctx.fillText(text,x,y);
+      }else if(state.mode==='d'||state.mode==='a'){
+        let a,b,label;
+        if(state.mode==='d'){a=p(-rad,state.b,-.48);b=p(rad,state.b,-.48);label=state.d.toFixed(1)+' m';}
+        else {a=at(-half,state.b);b=at(half,state.b);label=state.a+'°';line(ts.map(t=>at(t,state.b+.035)),'#ffbf00',3);}
+        line([a,b],'#ffbf00',2);grip=b;ctx.beginPath();ctx.arc(b[0],b[1],11,0,Math.PI*2);ctx.fillStyle='#ffbf00';ctx.fill();ctx.strokeStyle='#fff5cf';ctx.lineWidth=2;ctx.stroke();ctx.fillStyle='#101820';ctx.font='bold 14px Arial';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText('↔',...b);let mid=[(a[0]+b[0])/2,(a[1]+b[1])/2];ctx.font='bold 13px Arial';let tw=ctx.measureText(label).width+14;ctx.fillStyle='#111a23';ctx.fillRect(clamp(mid[0]-tw/2,3,W-tw-3),clamp(mid[1]-27,45,H-45),tw,22);ctx.fillStyle='#ffbf00';ctx.fillText(label,clamp(mid[0],tw/2+3,W-tw/2-3),clamp(mid[1]-16,56,H-34));
+      }
+    }
+    function size(){let r=c.getBoundingClientRect();W=r.width;H=r.height;let dpi=Math.min(window.devicePixelRatio||1,2);c.width=W*dpi;c.height=H*dpi;ctx.setTransform(dpi,0,0,dpi,0,0);draw();}
+    function pos(e){const r=c.getBoundingClientRect();return [e.clientX-r.left,e.clientY-r.top]}
+    function distance(){const [a,b]=[...points.values()];return Math.hypot(a[0]-b[0],a[1]-b[1]);}
+    function selectMode(mode){state.mode=mode;sync();}
+    function begin(id,q,suppressTap=false){
+      if(points.has(id))return;
+      points.set(id,q);interacting=true;
+      if(points.size===1){
+        // Only the visible yellow grip can initiate an edit. The rest of the model is always an orbit surface.
+        const dragGrip=grip&&state.mode!=='orbit'&&Math.hypot(q[0]-grip[0],q[1]-grip[1])<=23;
+        gesture={kind:dragGrip?'resize':'rotate',mode:state.mode,start:q,initial:state[state.mode],yaw:state.yaw,pitch:state.pitch,cx:state.cx,cz:state.cz,moved:suppressTap};
+      } else if(points.size===2)gesture={kind:'pinch',mode:state.mode,start:distance(),initial:state[state.mode],zoom:state.zoom,moved:true};
+    }
+    function move(id,q){
+      if(!points.has(id)||!gesture)return;
+      points.set(id,q);
+      if(gesture.kind==='pinch'&&points.size===2){
+        const ratio=distance()/Math.max(gesture.start,15);
+        if(gesture.mode==='d'||gesture.mode==='a')setDim(gesture.mode,gesture.initial*ratio);
+        else{state.zoom=clamp(gesture.zoom*ratio,.55,1.65);requestDraw();}
+        return;
+      }
+      if(points.size!==1)return;
+      const dx=q[0]-gesture.start[0],dy=q[1]-gesture.start[1];
+      if(Math.hypot(dx,dy)>5)gesture.moved=true;
+      if(!gesture.moved)return;
+      if(gesture.kind==='resize'){
+        const k=gesture.mode;
+        if(k==='cockpit'){
+          const u=dx/projectScale,v=-dy/(projectScale*Math.max(.25,Math.abs(Math.sin(state.pitch))))*Math.sign(state.pitch||1);
+          state.cx=Math.round(clamp(gesture.cx+u*Math.cos(state.yaw)+v*Math.sin(state.yaw),-1.2,1.2)*10)/10;
+          state.cz=Math.round(clamp(gesture.cz-u*Math.sin(state.yaw)+v*Math.cos(state.yaw),-1.2,1.2)*10)/10;sync();
+        }else setDim(k,gesture.initial+(k==='h'||k==='b'?-dy/(projectScale*Math.max(.35,Math.abs(Math.cos(state.pitch)))):k==='a'?dx*.65:dx/65));
+      }else if(gesture.kind==='rotate'){
+        state.yaw=gesture.yaw+dx/100;state.pitch=clamp(gesture.pitch+dy/100,-Math.PI/2,Math.PI/2);state.view='3d';
+        root.querySelectorAll('[data-view]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.view==='3d')));
+        requestDraw();
+      }
+    }
+    function end(id,cancelled=false){
+      if(!points.has(id))return;
+      const q=points.get(id);
+      if(!cancelled&&gesture&&points.size===1&&!gesture.moved&&gesture.kind==='rotate'&&q){
+        const best=hitTargets.map(h=>({...h,dist:Math.hypot(h.point[0]-q[0],h.point[1]-q[1])})).sort((a,b)=>a.dist-b.dist)[0];
+        if(best&&best.dist<24)selectMode(best.mode);
+      }
+      points.delete(id);gesture=null;
+      if(points.size===1){const [key,q]=[...points.entries()][0];points.clear();begin(key,q,true);}
+      else if(!points.size)finishDraw();
+    }
+    // One event pipeline per device. Modern iOS Safari delivers touch as pointer events;
+    // old touch-only browsers get a dedicated fallback, never both.
+    if(window.PointerEvent){
+      c.addEventListener('pointerdown',e=>{if(e.pointerType==='mouse'&&e.button!==0)return;e.preventDefault();begin(e.pointerId,pos(e));try{c.setPointerCapture(e.pointerId);}catch{}},{passive:false});
+      c.addEventListener('pointermove',e=>{if(!points.has(e.pointerId))return;e.preventDefault();move(e.pointerId,pos(e));},{passive:false});
+      c.addEventListener('pointerup',e=>{if(points.has(e.pointerId)){e.preventDefault();move(e.pointerId,pos(e));end(e.pointerId);}},{passive:false});
+      c.addEventListener('pointercancel',e=>end(e.pointerId,true));
+      c.addEventListener('lostpointercapture',e=>end(e.pointerId,true));
+    }else{
+      c.addEventListener('touchstart',e=>{e.preventDefault();for(const t of e.changedTouches)begin(t.identifier,pos(t));},{passive:false});
+      c.addEventListener('touchmove',e=>{e.preventDefault();for(const t of e.changedTouches)move(t.identifier,pos(t));},{passive:false});
+      c.addEventListener('touchend',e=>{e.preventDefault();for(const t of e.changedTouches){move(t.identifier,pos(t));end(t.identifier);}},{passive:false});
+      c.addEventListener('touchcancel',e=>{for(const t of e.changedTouches)end(t.identifier,true);},{passive:false});
+    }
+    window.addEventListener('blur',()=>{points.clear();gesture=null;finishDraw();});
+    root.querySelectorAll('[data-dim]').forEach(b=>b.onclick=()=>{selectMode(b.dataset.dim);});
+    root.querySelectorAll('[data-view]').forEach(b=>b.onclick=()=>{state.view=b.dataset.view;const preset={top:[0,Math.PI/2],front:[0,0],side:[Math.PI/2,0],'3d':[-.48,.44]}[state.view];[state.yaw,state.pitch]=preset;state.mode='orbit';sync();});
+    root.querySelectorAll('[data-field]').forEach(i=>i.addEventListener('change',()=>{if(i.value!==''&&Number.isFinite(+i.value))setDim(i.dataset.field,+i.value);i.value=state[i.dataset.field].toFixed(i.dataset.field==='a'?0:1);}));
+    $('#sw-center').onclick=()=>{state.cx=0;state.cz=0;selectMode('cockpit');};
+    $('#sw-orbit').onclick=()=>{state.mode='orbit';points.clear();gesture=null;finishDraw();sync();};
+    $('#sw-precision').onclick=()=>{const p=$('#sw-fields');p.hidden=!p.hidden;$('#sw-precision').setAttribute('aria-expanded',String(!p.hidden));};
+    $('#sw-reset').onclick=()=>{$('#sw-pitch').value='p2.5';$('#sw-service').value='self';Object.assign(state,{d:3.5,a:180,h:2.4,b:0,cx:0,cz:0,mode:'orbit',yaw:-.48,pitch:.44,zoom:1,view:'3d'});sync();};
+    async function selectModel(){const token=++loadToken;realModel=null;$('#sw-model-status').textContent='Loading original planning mesh…';draw();try{const m=await window.swLoadModel($('#sw-model-type').value);if(token!==loadToken)return;realModel=m;state.cx=0;state.cz=0;state.mode='orbit';$('#sw-model-status').textContent=m.width.toFixed(2)+' m wide × '+m.depth.toFixed(2)+' m deep · reduced-detail CAD preview'+(m.width>state.d?' · wider than current screen diameter':'');sync();}catch(e){if(token!==loadToken)return;$('#sw-model-status').textContent='Model unavailable: '+e.message;console.error(e);}}
+    $('#sw-model-type').addEventListener('change',selectModel);
+    $('#sw-pitch').addEventListener('change',sync);$('#sw-service').addEventListener('change',sync);
+    $('#sw-quote-form').addEventListener('submit',async e=>{
+      e.preventDefault();const form=e.currentTarget;if(!form.reportValidity())return;
+      const btn=$('#sw-send'),status=$('#sw-quote-status');if(btn.disabled)return;btn.disabled=true;status.textContent='Sending your estimate…';
+      const payload={email:$('#sw-email').value,contact:form.querySelector('input[name=contact]:checked').value,website:$('#sw-company-web').value,token:$('#sw-quote-token').value,diameter:state.d,arc:state.a,top:state.h,bottom:state.b,cx:state.cx,cz:state.cz,model:$('#sw-model-type').value,pitch:$('#sw-pitch').value,service:$('#sw-service').value};
+      try{const r=await fetch(location.pathname+'?action=quote',{method:'POST',headers:{'Content-Type':'application/json'},credentials:'same-origin',body:JSON.stringify(payload)});const data=await r.json();status.textContent=data.message||'Unable to send the quote. Please try again.';if(data.token)$('#sw-quote-token').value=data.token;if(!r.ok||!data.ok)status.style.color='#ffb1a3';else status.style.color='#9ff1b6';}
+      catch(err){status.textContent='Unable to send the quote. Please try again or contact info@sim-worx.com.';status.style.color='#ffb1a3';}finally{btn.disabled=false;}
+    });
+    new ResizeObserver(size).observe(c);size();sync();selectModel();
+    })();
+  </script>
+</div>

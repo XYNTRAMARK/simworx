@@ -3,7 +3,7 @@ import json,re,sys,hashlib,io,importlib.util,subprocess
 from urllib.request import urlopen,Request
 ROOT=Path('.tactile-model-review')
 OUTPUT=Path('tactile-model-review-output')
-FILENAME='simworx-tactile-cockpit-review-v2.html'
+FILENAME='simworx-tactile-cockpit-review-v3.php'
 TARGET='/htdocs/admin/'+FILENAME
 spec=importlib.util.spec_from_file_location('brand',Path('.visual-brand-review/build.py'))
 brand=importlib.util.module_from_spec(spec);spec.loader.exec_module(brand)
@@ -21,7 +21,9 @@ def build():
             if dep not in models: raise ValueError('Missing model dependency: '+dep)
     payload=json.dumps({'modules':models,'references':data['reference']['simulatorReferences']},separators=(',',':')).replace('</','<\\/')
     html='<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><meta name="robots" content="noindex,nofollow,noarchive"><title>Sim-Worx Tactile Cockpit Review</title><style>body{margin:0;background:#101820;font-family:Arial,sans-serif}</style></head><body><script id="sw-mesh-data" type="application/json">'+payload+'</script><script>'+ (ROOT/'loader.js').read_text()+'</script>'+ (ROOT/'tactile.html').read_text()+'</body></html>'
-    OUTPUT.mkdir(exist_ok=True);(OUTPUT/FILENAME).write_text(html)
+    OUTPUT.mkdir(exist_ok=True);(OUTPUT/FILENAME).write_text((ROOT/'quote.php').read_text()+html)
+    subprocess.run(['php','-l',str(OUTPUT/FILENAME)],check=True)
+    subprocess.run(['php',str(ROOT/'quote-test.php')],check=True)
     # Verify each original mesh factory in Node using precisely preserved source.
     tmp=OUTPUT/'check-modules';tmp.mkdir(exist_ok=True)
     for k,v in models.items():
@@ -46,6 +48,6 @@ def publish():
         if any(brand.sha(brand.read(f,p))!=h for p,h in baseline.items()):raise ValueError('Protected live files changed')
     url='https://www.sim-worx.com/admin/'+FILENAME
     html=brand.get(url)
-    if b'sw-mesh-data' not in html or b'sw-model-type' not in html or b'light-twin-mesh.js' not in html:raise ValueError('Review URL not verified')
+    if b'sw-mesh-data' not in html or b'sw-model-type' not in html or b'sw-quote-form' not in html or b'light-twin-mesh.js' not in html:raise ValueError('Review URL not verified')
     print('VERIFIED REVIEW:',url)
 if __name__=='__main__': {'build':build,'publish':publish}[sys.argv[1]]()

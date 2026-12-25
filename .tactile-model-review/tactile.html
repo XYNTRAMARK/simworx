@@ -2,8 +2,8 @@
   <style>
     #sw-tactile-select{padding:10px;font-family:Arial,sans-serif}
     #sw-tactile-select *{box-sizing:border-box}
-    #sw-tactile-select .phone{max-width:480px;margin:auto;background:#111a23;color:#f5f6f7;border:1px solid #394651;border-radius:20px;overflow:hidden}
-    #sw-tactile-select .top{padding:14px 16px 12px;border-bottom:3px solid #ffbf00}
+    #sw-tactile-select .phone{max-width:480px;margin:auto;background:#111a23;color:#f5f6f7;border:1px solid #394651;border-radius:20px;overflow:visible}
+    #sw-tactile-select .top{position:sticky;top:0;z-index:5;background:#111a23;padding:14px 16px 12px;border-radius:19px 19px 0 0;border-bottom:3px solid #ffbf00}
     #sw-tactile-select .topline{display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:12px;letter-spacing:1px;color:#ffbf00;font-weight:700}
     #sw-tactile-select .estimate{display:flex;align-items:center;justify-content:space-between;margin-top:8px;gap:10px}
     #sw-tactile-select .estimate small{font-size:11px;color:#b5c3cc}
@@ -27,12 +27,26 @@
     #sw-tactile-select .precision[hidden]{display:none}
     #sw-tactile-select .precision label{font-size:11px;color:#b5c3cc}
     #sw-tactile-select input{display:block;width:100%;margin-top:5px;padding:10px 5px;border:1px solid #53616e;border-radius:5px;background:#16232d;color:#fff;font-size:16px}
+    #sw-tactile-select .quote-section{border-top:1px solid #394651;margin:4px 12px;padding:14px 0;display:grid;gap:9px}
+    #sw-tactile-select .quote-section h2{margin:0;font-size:17px;color:#ffbf00;letter-spacing:.3px}
+    #sw-tactile-select .quote-section label{font-size:12px;font-weight:bold}
+    #sw-tactile-select .quote-section select,#sw-tactile-select .quote-section input[type=email]{width:100%;padding:12px;background:#16232d;color:#fff;border:1px solid #a78425;border-radius:6px;margin:0;font-size:16px}
+    #sw-tactile-select .quote-section .line-item{display:flex;justify-content:space-between;gap:10px;align-items:center;font-size:12px;color:#d2dce2}
+    #sw-tactile-select .quote-section .line-item strong{color:#ffbf00;white-space:nowrap}
+    #sw-tactile-select .quote-section .preference{display:grid;gap:6px}
+    #sw-tactile-select .quote-section .preference label{display:flex;gap:9px;align-items:center;border:1px solid #a78425;border-radius:6px;padding:12px;color:#fff;font-size:13px;min-height:44px}
+    #sw-tactile-select .quote-section .preference label:has(input:checked){background:#173c2b;border-color:#68db89;color:#a9f1ba}
+    #sw-tactile-select .quote-section .preference input{width:18px;height:18px;margin:0;accent-color:#68db89}
+    #sw-tactile-select .quote-section button[type=submit]{background:#ffbf00;color:#111a23;font-size:15px;border:0}
+    #sw-tactile-select .quote-section button[disabled]{opacity:.55}
+    #sw-tactile-select .quote-section .note{font-size:11px;color:#aab8c3;margin:0}
+    #sw-tactile-select .quote-section #sw-quote-status{font-size:13px;min-height:14px}
     #sw-tactile-select .bottom{padding:0 12px 12px;font-size:11px;color:#aab8c3}
   </style>
   <div class="phone">
     <div class="top">
       <div class="topline"><span>SIM-WORX / PROJECTION</span><span>3D CONFIGURATOR</span></div>
-      <div class="estimate"><div><small>Live screen estimate · demo</small><br><span id="sw-area">13.2 m² screen</span></div><strong id="sw-price" aria-live="polite">€9,000</strong></div>
+      <div class="estimate"><div><small>Projection screen structure</small><br><span id="sw-area">13.2 m² screen</span></div><strong id="sw-structure">€9,000</strong></div><div class="estimate"><small>Estimated total · excl. VAT &amp; delivery</small><strong id="sw-price" aria-live="polite">€9,000</strong></div>
     </div>
     <div class="model-picker"><label for="sw-model-type">Cockpit model</label><select id="sw-model-type"><option value="light-twin">Light twin cockpit</option><option value="helicopter">H135 helicopter</option><option value="fighter">F16 Block 52</option><option value="airliner">A320 airliner</option><option value="car">Car / racing cockpit</option></select><span id="sw-model-status" role="status">Loading model…</span></div><div class="scene">
       <canvas id="sw-canvas" aria-label="Interactive schematic curved projection screen. Drag a highlighted grip to change the selected dimension, or use the precision controls."></canvas>
@@ -56,7 +70,32 @@
       <label>Cockpit L/R (m)<input data-field="cx" type="number" step="0.1" min="-1.2" max="1.2" value="0"></label>
       <label>Cockpit F/B (m)<input data-field="cz" type="number" step="0.1" min="-1.2" max="1.2" value="0"></label>
     </div>
-    <div class="bottom">Concept pricing: screen area scaled from €9,000 at 3.5 m / 180° / 2.4 m. Custom-size pricing is illustrative; cockpit positioning is free.</div>
+    <section class="quote-section" aria-label="Projectors and services">
+      <h2>PROJECTORS &amp; WARPING</h2>
+      <label for="sw-projectors">Projector package</label>
+      <select id="sw-projectors"><option value="none">Screen structure only — €0</option><option value="ust">UST HD — 3 projectors &amp; mounts · €3,500</option><option value="laser">Laser HD — 3 projectors &amp; mounts · €9,000</option></select>
+      <label for="sw-warp">Warping service</label>
+      <select id="sw-warp"><option value="no">No warping service — €0</option><option value="yes">Screen warping &amp; configuration — €2,500</option></select>
+      <div class="line-item"><span>Projection screen structure</span><strong id="sw-item-structure">€9,000</strong></div>
+      <div class="line-item"><span>Projectors &amp; mounts</span><strong id="sw-item-projectors">€0</strong></div>
+      <div class="line-item"><span>Warping service</span><strong id="sw-item-warp">€0</strong></div>
+      <div class="line-item" style="border-top:1px solid #53616e;padding-top:9px;font-size:16px"><b>Estimated total</b><strong id="sw-item-total">€9,000</strong></div>
+      <p class="note">Indicative structure pricing is scaled from the agreed 3.5 m reference screen. VAT, shipping and installation are additional; final quote subject to confirmation.</p>
+    </section>
+    <form class="quote-section" id="sw-quote-form">
+      <h2>EMAIL QUOTE TO YOURSELF</h2>
+      <label for="sw-email">Email address</label>
+      <input id="sw-email" name="email" type="email" autocomplete="email" required maxlength="254" placeholder="you@example.com">
+      <div class="preference" role="radiogroup" aria-label="Contact preference">
+        <label><input type="radio" name="contact" value="yes" required> Contact me — I'm interested</label>
+        <label><input type="radio" name="contact" value="no" required> Info only — don't contact me at this stage</label>
+      </div>
+      <input type="hidden" id="sw-quote-token" value="<?php echo htmlspecialchars($quoteToken,ENT_QUOTES,'UTF-8'); ?>">
+      <div style="position:absolute;left:-10000px;width:1px;height:1px;overflow:hidden" aria-hidden="true"><label>Leave empty<input type="text" id="sw-company-web" name="website" tabindex="-1" autocomplete="off"></label></div>
+      <button type="submit" id="sw-send">Email my quote</button>
+      <div id="sw-quote-status" role="status" aria-live="polite"></div>
+      <p class="note">We use your email to send your quote. If you choose info only, no sales contact will be requested.</p>
+    </form>
   </div>
   <script>
     (()=>{const root=document.getElementById('sw-tactile-select'), c=root.querySelector('canvas'),ctx=c.getContext('2d');
@@ -72,8 +111,12 @@
       $('#sw-b').textContent=state.b.toFixed(1)+' m';
       $('#sw-cockpit').textContent=Math.abs(state.cx)+Math.abs(state.cz)<.01?'Centred':Math.hypot(state.cx,state.cz).toFixed(1)+' m offset';
       $('#sw-area').textContent=(Math.PI*state.d*state.a/360*(state.h-state.b)).toFixed(1)+' m² screen';
-      const estimate=Math.round(9000*(state.d/3.5)*(state.a/180)*((state.h-state.b)/2.4));
-      $('#sw-price').textContent='€'+estimate.toLocaleString('en-IE');
+      const structure=Math.round(9000*(state.d/3.5)*(state.a/180)*((state.h-state.b)/2.4));
+      const projector=({none:0,ust:3500,laser:9000})[$('#sw-projectors').value]??0;
+      const warp=$('#sw-warp').value==='yes'?2500:0,total=structure+projector+warp;
+      const money=v=>'€'+v.toLocaleString('en-IE');
+      $('#sw-structure').textContent=money(structure);$('#sw-price').textContent=money(total);
+      $('#sw-item-structure').textContent=money(structure);$('#sw-item-projectors').textContent=money(projector);$('#sw-item-warp').textContent=money(warp);$('#sw-item-total').textContent=money(total);
       root.querySelectorAll('[data-dim]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.dim===state.mode)));
       root.querySelectorAll('[data-field]').forEach(i=>{if(document.activeElement!==i)i.value=state[i.dataset.field].toFixed(i.dataset.field==='a'?0:1);});
       $('#sw-orbit').setAttribute('aria-pressed',String(state.mode==='orbit'));
@@ -213,9 +256,17 @@
     $('#sw-center').onclick=()=>{state.cx=0;state.cz=0;selectMode('cockpit');};
     $('#sw-orbit').onclick=()=>{state.mode='orbit';points.clear();gesture=null;finishDraw();sync();};
     $('#sw-precision').onclick=()=>{const p=$('#sw-fields');p.hidden=!p.hidden;$('#sw-precision').setAttribute('aria-expanded',String(!p.hidden));};
-    $('#sw-reset').onclick=()=>{Object.assign(state,{d:3.5,a:180,h:2.4,b:0,cx:0,cz:0,mode:'orbit',yaw:-.48,pitch:.44,zoom:1,view:'3d'});sync();};
+    $('#sw-reset').onclick=()=>{$('#sw-projectors').value='none';$('#sw-warp').value='no';Object.assign(state,{d:3.5,a:180,h:2.4,b:0,cx:0,cz:0,mode:'orbit',yaw:-.48,pitch:.44,zoom:1,view:'3d'});sync();};
     async function selectModel(){const token=++loadToken;realModel=null;$('#sw-model-status').textContent='Loading original planning mesh…';draw();try{const m=await window.swLoadModel($('#sw-model-type').value);if(token!==loadToken)return;realModel=m;state.cx=0;state.cz=0;state.mode='orbit';$('#sw-model-status').textContent=m.width.toFixed(2)+' m wide × '+m.depth.toFixed(2)+' m deep · reduced-detail CAD preview'+(m.width>state.d?' · wider than current screen diameter':'');sync();}catch(e){if(token!==loadToken)return;$('#sw-model-status').textContent='Model unavailable: '+e.message;console.error(e);}}
     $('#sw-model-type').addEventListener('change',selectModel);
+    $('#sw-projectors').addEventListener('change',sync);$('#sw-warp').addEventListener('change',sync);
+    $('#sw-quote-form').addEventListener('submit',async e=>{
+      e.preventDefault();const form=e.currentTarget;if(!form.reportValidity())return;
+      const btn=$('#sw-send'),status=$('#sw-quote-status');if(btn.disabled)return;btn.disabled=true;status.textContent='Sending your estimate…';
+      const payload={email:$('#sw-email').value,contact:form.querySelector('input[name=contact]:checked').value,website:$('#sw-company-web').value,token:$('#sw-quote-token').value,diameter:state.d,arc:state.a,top:state.h,bottom:state.b,cx:state.cx,cz:state.cz,model:$('#sw-model-type').value,projectors:$('#sw-projectors').value,warp:$('#sw-warp').value};
+      try{const r=await fetch(location.pathname+'?action=quote',{method:'POST',headers:{'Content-Type':'application/json'},credentials:'same-origin',body:JSON.stringify(payload)});const data=await r.json();status.textContent=data.message||'Unable to send the quote. Please try again.';if(data.token)$('#sw-quote-token').value=data.token;if(!r.ok||!data.ok)status.style.color='#ffb1a3';else status.style.color='#9ff1b6';}
+      catch(err){status.textContent='Unable to send the quote. Please try again or contact info@sim-worx.com.';status.style.color='#ffb1a3';}finally{btn.disabled=false;}
+    });
     new ResizeObserver(size).observe(c);size();sync();selectModel();
     })();
   </script>

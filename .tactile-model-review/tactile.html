@@ -7,7 +7,7 @@
     #sw-tactile-select .topline{display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:12px;letter-spacing:1px;color:#ffbf00;font-weight:700}
     #sw-tactile-select .estimate{display:flex;align-items:center;justify-content:space-between;margin-top:8px;gap:10px}
     #sw-tactile-select .estimate small{font-size:11px;color:#b5c3cc}
-    #sw-tactile-select .estimate strong{font-size:25px;color:#ffbf00;white-space:nowrap}
+    #sw-tactile-select .estimate strong{font-size:clamp(17px,5vw,25px);color:#ffbf00;white-space:nowrap}
     #sw-tactile-select .model-picker{display:flex;flex-wrap:wrap;gap:7px;align-items:center;padding:10px 12px;font-size:12px}#sw-tactile-select .model-picker select{flex:1;min-width:145px;background:#1a2934;color:white;border:1px solid #53616e;border-radius:6px;padding:10px;font-size:16px}#sw-tactile-select #sw-model-status{width:100%;color:#b5c3cc;font-size:11px}#sw-tactile-select .scene{position:relative;background:radial-gradient(ellipse at 50% 40%,#293b4c,#101820 72%);height:355px}
     #sw-tactile-select canvas{width:100%;height:100%;display:block;touch-action:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;overscroll-behavior:contain;cursor:grab}#sw-tactile-select canvas:active{cursor:grabbing}
     #sw-tactile-select .viewbtn{position:absolute;top:10px;left:10px;display:flex;gap:6px}
@@ -42,13 +42,67 @@
     #sw-tactile-select .quote-section .note{font-size:11px;color:#aab8c3;margin:0}
     #sw-tactile-select .quote-section #sw-quote-status{font-size:13px;min-height:14px}
     #sw-tactile-select .bottom{padding:0 12px 12px;font-size:11px;color:#aab8c3}
+    #sw-tactile-select .desktop-preview,#sw-tactile-select .desktop-options{min-width:0}
+    @media(min-width:900px){
+      #sw-tactile-select{padding:20px 24px 40px}
+      #sw-tactile-select .phone{max-width:1440px;border-radius:14px;display:grid;grid-template-columns:minmax(0,1.57fr) minmax(360px,1fr);gap:0 0}
+      #sw-tactile-select .top{grid-column:1/-1;display:grid;grid-template-columns:minmax(230px,1.15fr) minmax(230px,1fr) minmax(250px,1fr);align-items:center;gap:22px;padding:18px 26px;min-height:91px;border-radius:13px 13px 0 0}
+      #sw-tactile-select .topline{align-items:flex-start;flex-direction:column;font-size:18px;gap:4px;letter-spacing:1.5px}
+      #sw-tactile-select .topline span:last-child{font-size:11px;color:#b5c3cc;letter-spacing:2px}
+      #sw-tactile-select .estimate{margin:0;justify-content:space-between;border-left:1px solid #394651;padding-left:20px}
+      #sw-tactile-select .estimate small{display:block;font-size:12px;line-height:1.35}
+      #sw-tactile-select .estimate strong{font-size:25px}
+      #sw-tactile-select .estimate:last-child strong{font-size:30px}
+      #sw-tactile-select .desktop-preview{position:sticky;top:96px;align-self:start;padding:22px 20px 18px;min-width:0}
+      #sw-tactile-select .desktop-options{border-left:1px solid #394651;padding:12px 24px 24px;background:#141f29;border-radius:0 0 13px 0}
+      #sw-tactile-select .model-picker{padding:0 0 14px;gap:12px;font-size:14px}
+      #sw-tactile-select .model-picker select{max-width:280px}
+      #sw-tactile-select #sw-model-status{font-size:12px}
+      #sw-tactile-select .scene{height:clamp(290px,calc(100dvh - 350px),650px);border-radius:10px;border:1px solid #405365;overflow:hidden}
+      #sw-tactile-select .viewbtn{top:14px;left:14px;gap:8px}
+      #sw-tactile-select .viewbtn button{min-width:60px;font-size:13px}
+      #sw-tactile-select .dims{margin:15px 0;gap:9px;grid-template-columns:repeat(3,minmax(0,1fr))}
+      #sw-tactile-select .dims button{min-height:65px;padding:10px 13px}
+      #sw-tactile-select .dims span{font-size:12px}
+      #sw-tactile-select .dims b{font-size:22px}
+      #sw-tactile-select .toolrow{padding:0;gap:10px}
+      #sw-tactile-select .precision{padding:16px 0 0}
+      #sw-tactile-select .quote-section{border-top:none;margin:0;padding:14px 0;gap:10px}
+      #sw-tactile-select .quote-section h2{font-size:24px;letter-spacing:.7px;margin-bottom:6px}
+      #sw-tactile-select .quote-section label{font-size:14px}
+      #sw-tactile-select .quote-section .note{font-size:12px;line-height:1.45}
+      #sw-tactile-select .quote-section select{min-height:48px}
+      #sw-tactile-select .quote-section .line-item{font-size:14px;padding:3px 0}
+      #sw-tactile-select #sw-quote-form{border-top:1px solid #394651;margin-top:18px;padding-top:24px}
+    }
+    @media(min-width:1200px){#sw-tactile-select .dims{grid-template-columns:repeat(6,minmax(0,1fr))}#sw-tactile-select .dims button{padding:9px}#sw-tactile-select .dims b{font-size:19px}}
+    #sw-tactile-select .choice-label{font-size:13px;font-weight:700;color:#e4e9ec;margin-top:5px}
+    #sw-tactile-select .quote-section select[hidden]{display:none}
+    #sw-tactile-select .choices{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}
+    #sw-tactile-select .choices.three{grid-template-columns:repeat(2,minmax(0,1fr))}
+    #sw-tactile-select .choices .choice{position:relative;display:flex;flex-direction:column;justify-content:center;align-items:flex-start;gap:6px;min-height:67px;padding:11px 25px 11px 10px;text-align:left;border:2px solid #bc901b;border-radius:7px;background:#1a2934;color:#fff;line-height:1.2;overflow-wrap:anywhere;transition:background .12s,border-color .12s}
+    #sw-tactile-select .choices .choice:hover{background:#323022;border-color:#ffbf00}
+    #sw-tactile-select .choices .choice:focus-visible{outline:2px solid #fff;outline-offset:3px}
+    #sw-tactile-select .choices .choice[aria-pressed=true]{background:#183c2b;border-color:#68db89;color:#b5f6c6}
+    #sw-tactile-select .choice-name{font-size:13px;font-weight:700}
+    #sw-tactile-select .choice-price{font-size:12px;font-weight:700;color:#ffbf00}
+    #sw-tactile-select .choice[aria-pressed=true] .choice-price{color:#a7f1be}
+    #sw-tactile-select .choice-check{position:absolute;top:10px;right:9px;width:15px;height:15px;border:1.5px solid #c79921;border-radius:50%;display:grid;place-items:center}
+    #sw-tactile-select .choice[aria-pressed=true] .choice-check{background:#68db89;border-color:#68db89;color:#153425}
+    #sw-tactile-select .choice[aria-pressed=true] .choice-check:after{content:'✓';font-size:12px;font-weight:900}
+    @media(min-width:900px){#sw-tactile-select .choice-label{font-size:14px}#sw-tactile-select .choices.three{grid-template-columns:repeat(3,minmax(0,1fr))}#sw-tactile-select .choices .choice{min-height:73px;padding:10px 24px 10px 10px}#sw-tactile-select .choice-price{font-size:13px}}
+    @media(min-width:900px) and (max-width:1100px){#sw-tactile-select .choices.three{grid-template-columns:repeat(2,minmax(0,1fr))}}
+    #sw-tactile-select .choice-description{font-size:11px;font-weight:400;color:#b5c3cc;line-height:1.3}
+    #sw-tactile-select .choice[aria-pressed=true] .choice-description{color:#b5f6c6}
+    #sw-tactile-select .choices[data-group=projectors] .choice{min-height:110px}
+    #sw-tactile-select .choices[aria-labelledby=sw-label-projectors] .choice{min-height:106px}
   </style>
   <div class="phone">
     <div class="top">
       <div class="topline"><span>SIM-WORX / PROJECTION</span><span>3D CONFIGURATOR</span></div>
       <div class="estimate"><div><small>Projection screen structure</small><br><span id="sw-area">13.2 m² screen</span></div><strong id="sw-structure">€9,000</strong></div><div class="estimate"><small>Estimated total · excl. VAT &amp; delivery</small><strong id="sw-price" aria-live="polite">€9,000</strong></div>
     </div>
-    <div class="model-picker"><label for="sw-model-type">Cockpit model</label><select id="sw-model-type"><option value="light-twin">Light twin cockpit</option><option value="helicopter">H135 helicopter</option><option value="fighter">F16 Block 52</option><option value="airliner">A320 airliner</option><option value="car">Car / racing cockpit</option></select><span id="sw-model-status" role="status">Loading model…</span></div><div class="scene">
+    <div class="desktop-preview"><div class="model-picker"><label for="sw-model-type">Cockpit model</label><select id="sw-model-type"><option value="light-twin">Light twin cockpit</option><option value="helicopter">H135 helicopter</option><option value="fighter">F16 Block 52</option><option value="airliner">A320 airliner</option><option value="car">Car / racing cockpit</option></select><span id="sw-model-status" role="status">Loading model…</span></div><div class="scene">
       <canvas id="sw-canvas" aria-label="Interactive schematic curved projection screen. Drag a highlighted grip to change the selected dimension, or use the precision controls."></canvas>
       <div class="viewbtn"><button data-view="3d" aria-pressed="true">3D</button><button data-view="top" aria-pressed="false">TOP</button><button data-view="front" aria-pressed="false">FRONT</button><button data-view="side" aria-pressed="false">SIDE</button></div>
       <div class="angle" id="sw-angle">Yaw 332° · Pitch 25°</div><div class="hint" id="sw-hint">Drag sideways or vertically · pinch to zoom</div>
@@ -70,12 +124,10 @@
       <label>Cockpit L/R (m)<input data-field="cx" type="number" step="0.1" min="-1.2" max="1.2" value="0"></label>
       <label>Cockpit F/B (m)<input data-field="cz" type="number" step="0.1" min="-1.2" max="1.2" value="0"></label>
     </div>
-    <section class="quote-section" aria-label="Projectors and services">
+    </div><div class="desktop-options"><section class="quote-section" aria-label="Projectors and services">
       <h2>PROJECTORS &amp; WARPING</h2>
-      <label for="sw-projectors">Projector package</label>
-      <select id="sw-projectors"><option value="none">Screen structure only — €0</option><option value="ust">UST HD — 3 projectors &amp; mounts · €3,500</option><option value="laser">Laser HD — 3 projectors &amp; mounts · €9,000</option></select>
-      <label for="sw-warp">Warping service</label>
-      <select id="sw-warp"><option value="no">No warping service — €0</option><option value="yes">Screen warping &amp; configuration — €2,500</option></select>
+      <div class="choice-label" id="sw-label-projectors">Projector package</div><select hidden aria-hidden="true" tabindex="-1" id="sw-projectors"><option value="none">Screen structure only — €0</option><option value="ust">UST HD — 3 projectors &amp; mounts · €3,500</option><option value="laser">Laser HD — 3 projectors &amp; mounts · €9,000</option></select><div class="choices three" role="group" aria-labelledby="sw-label-projectors"><button type="button" class="choice" data-choice="projectors" data-value="none" aria-pressed="true"><span class="choice-name">Screen structure only</span><span class="choice-description">No projectors</span><span class="choice-price">€0</span><span class="choice-check" aria-hidden="true"></span></button><button type="button" class="choice" data-choice="projectors" data-value="ust" aria-pressed="false"><span class="choice-name">UST HD</span><span class="choice-description">3 projectors &amp; mounts</span><span class="choice-price">€3,500</span><span class="choice-check" aria-hidden="true"></span></button><button type="button" class="choice" data-choice="projectors" data-value="laser" aria-pressed="false"><span class="choice-name">Laser HD</span><span class="choice-description">3 projectors &amp; mounts</span><span class="choice-price">€9,000</span><span class="choice-check" aria-hidden="true"></span></button></div>
+      <div class="choice-label" id="sw-label-warp">Warping service</div><select hidden aria-hidden="true" tabindex="-1" id="sw-warp"><option value="no">No warping service — €0</option><option value="yes">Screen warping &amp; configuration — €2,500</option></select><div class="choices two" role="group" aria-labelledby="sw-label-warp"><button type="button" class="choice" data-choice="warp" data-value="no" aria-pressed="true"><span class="choice-name">No warping service</span><span class="choice-price">€0</span><span class="choice-check" aria-hidden="true"></span></button><button type="button" class="choice" data-choice="warp" data-value="yes" aria-pressed="false"><span class="choice-name">Screen warping &amp; configuration</span><span class="choice-price">€2,500</span><span class="choice-check" aria-hidden="true"></span></button></div>
       <div class="line-item"><span>Projection screen structure</span><strong id="sw-item-structure">€9,000</strong></div>
       <div class="line-item"><span>Projectors &amp; mounts</span><strong id="sw-item-projectors">€0</strong></div>
       <div class="line-item"><span>Warping service</span><strong id="sw-item-warp">€0</strong></div>
@@ -95,7 +147,7 @@
       <button type="submit" id="sw-send">Email my quote</button>
       <div id="sw-quote-status" role="status" aria-live="polite"></div>
       <p class="note">We use your email to send your quote. If you choose info only, no sales contact will be requested.</p>
-    </form>
+    </form></div>
   </div>
   <script>
     (()=>{const root=document.getElementById('sw-tactile-select'), c=root.querySelector('canvas'),ctx=c.getContext('2d');
@@ -107,6 +159,7 @@
     function finishDraw(){if(frame){cancelAnimationFrame(frame);frame=0;}interacting=false;draw();}
     function setDim(k,v){let [lo,hi,step]=bounds[k];if(k==='h')lo=Math.max(lo,state.b+.8);if(k==='b')hi=Math.min(hi,state.h-.8);state[k]=Math.round(clamp(v,lo,hi)/step)*step;sync();}
     function sync(){
+      for(const button of root.querySelectorAll('[data-choice]'))button.setAttribute('aria-pressed',String($('#sw-'+button.dataset.choice).value===button.dataset.value));
       $('#sw-d').textContent=state.d.toFixed(1)+' m';$('#sw-a').textContent=state.a+'°';$('#sw-h').textContent=state.h.toFixed(1)+' m';
       $('#sw-b').textContent=state.b.toFixed(1)+' m';
       $('#sw-cockpit').textContent=Math.abs(state.cx)+Math.abs(state.cz)<.01?'Centred':Math.hypot(state.cx,state.cz).toFixed(1)+' m offset';
@@ -120,7 +173,7 @@
       root.querySelectorAll('[data-dim]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.dim===state.mode)));
       root.querySelectorAll('[data-field]').forEach(i=>{if(document.activeElement!==i)i.value=state[i.dataset.field].toFixed(i.dataset.field==='a'?0:1);});
       $('#sw-orbit').setAttribute('aria-pressed',String(state.mode==='orbit'));
-      $('#sw-hint').textContent=state.mode==='orbit'?'One finger: free orbit · two fingers: zoom':state.mode==='cockpit'?'Drag yellow grip to move · elsewhere to orbit':state.mode==='h'||state.mode==='b'?'Drag yellow grip to resize · elsewhere to orbit':'Yellow grip / pinch: resize · elsewhere: orbit';
+      $('#sw-hint').textContent=state.mode==='orbit'?(window.matchMedia('(pointer:fine)').matches?'Drag to rotate in yaw and pitch · scroll to zoom':'One finger: free orbit · two fingers: zoom'):state.mode==='cockpit'?'Drag yellow grip to move · elsewhere to orbit':state.mode==='h'||state.mode==='b'?'Drag yellow grip to resize · elsewhere to orbit':'Yellow grip / pinch: resize · elsewhere: orbit';
       root.querySelectorAll('[data-view]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.view===state.view)));requestDraw();
     }
     function draw(){
@@ -249,6 +302,7 @@
       c.addEventListener('touchend',e=>{e.preventDefault();for(const t of e.changedTouches){move(t.identifier,pos(t));end(t.identifier);}},{passive:false});
       c.addEventListener('touchcancel',e=>{for(const t of e.changedTouches)end(t.identifier,true);},{passive:false});
     }
+    c.addEventListener('wheel',e=>{e.preventDefault();state.zoom=clamp(state.zoom*Math.exp(-e.deltaY*.0015),.55,1.65);requestDraw();},{passive:false});
     window.addEventListener('blur',()=>{points.clear();gesture=null;finishDraw();});
     root.querySelectorAll('[data-dim]').forEach(b=>b.onclick=()=>{selectMode(b.dataset.dim);});
     root.querySelectorAll('[data-view]').forEach(b=>b.onclick=()=>{state.view=b.dataset.view;const preset={top:[0,Math.PI/2],front:[0,0],side:[Math.PI/2,0],'3d':[-.48,.44]}[state.view];[state.yaw,state.pitch]=preset;state.mode='orbit';sync();});
@@ -259,6 +313,7 @@
     $('#sw-reset').onclick=()=>{$('#sw-projectors').value='none';$('#sw-warp').value='no';Object.assign(state,{d:3.5,a:180,h:2.4,b:0,cx:0,cz:0,mode:'orbit',yaw:-.48,pitch:.44,zoom:1,view:'3d'});sync();};
     async function selectModel(){const token=++loadToken;realModel=null;$('#sw-model-status').textContent='Loading original planning mesh…';draw();try{const m=await window.swLoadModel($('#sw-model-type').value);if(token!==loadToken)return;realModel=m;state.cx=0;state.cz=0;state.mode='orbit';$('#sw-model-status').textContent=m.width.toFixed(2)+' m wide × '+m.depth.toFixed(2)+' m deep · reduced-detail CAD preview'+(m.width>state.d?' · wider than current screen diameter':'');sync();}catch(e){if(token!==loadToken)return;$('#sw-model-status').textContent='Model unavailable: '+e.message;console.error(e);}}
     $('#sw-model-type').addEventListener('change',selectModel);
+    root.querySelectorAll('[data-choice]').forEach(button=>button.addEventListener('click',()=>{$('#sw-'+button.dataset.choice).value=button.dataset.value;sync();}));
     $('#sw-projectors').addEventListener('change',sync);$('#sw-warp').addEventListener('change',sync);
     $('#sw-quote-form').addEventListener('submit',async e=>{
       e.preventDefault();const form=e.currentTarget;if(!form.reportValidity())return;

@@ -16,7 +16,12 @@
     if(!dim.x||!dim.y||!dim.z)throw Error('Empty CAD geometry');
     const ref=payload.references.find(r=>r.id===key).exampleDimensions;
     const width=ref.simulatorWidth,depth=ref.simulatorDepth,height=ref.simulatorHeight;
-    let tris=[],spacing=Math.max(width,depth,height)/36;
+    let tris=[],spacing=Math.max(width,depth,height)/80;
+    const group=new THREE.Group(),sourceGroup=new THREE.Group();
+    sourceGroup.add(obj);sourceGroup.scale.set(width/dim.x,height/dim.y,-depth/dim.z);
+    sourceGroup.position.set(-center.x*width/dim.x,-box.min.y*height/dim.y,center.z*depth/dim.z);group.add(sourceGroup);
+    // The full supplied display mesh is retained in the GPU renderer, not re-quantised.
+    obj.traverse(m=>{if(m.isMesh){for(const mat of (Array.isArray(m.material)?m.material:[m.material]))if(mat)mat.side=THREE.DoubleSide;}});
     // Keep actual CAD shape; cluster nearby vertices for responsive mobile painting.
     function gather(step){
       const out=[],seen=new Set();
@@ -45,10 +50,53 @@
       });
       return out;
     }
-    for(let i=0;i<6;i++){tris=gather(spacing);if(tris.length<=4600)break;spacing*=1.24;}
-    if(tris.length>6000)tris=tris.filter((_,i)=>i%Math.ceil(tris.length/6000)===0);
-    if(!tris.length)throw Error('No renderable triangles');
-    const fastTris=gather(spacing*1.65);
-    const result={width,depth,height,tris,fastTris:fastTris.length?fastTris:tris};cache.set(key,result);return result;
+    function fallback(){
+      if(tris.length)return tris;
+      sourceGroup.remove(obj);obj.updateMatrixWorld(true);
+      // Restore the mesh to its render group after creating the software fallback.
+      for(let i=0;i<8;i++){tris=gather(spacing);if(tris.length<=9000)break;spacing*=1.25;}
+      if(tris.length>12000)tris=tris.filter((_,i)=>i%Math.ceil(tris.length/12000)===0);
+      sourceGroup.add(obj);if(!tris.length)throw Error('No renderable triangles');return tris;
+    }
+    const result={key,width,depth,height,group,fallback};cache.set(key,result);return result;
+  };
+  // Native GPU-backed viewport. The overlay canvas only paints handles and text.
+  window.swCreateVisualRenderer=async overlay=>{
+    const THREE=await import('projection:/assets/vendor/three/three.module.min.js');
+    const canvas=document.createElement('canvas');canvas.className='sw-gpu-canvas';canvas.setAttribute('aria-hidden','true');
+    let renderer;try{renderer=new THREE.WebGLRenderer({canvas,antialias:true,alpha:true,powerPreference:'high-performance'});}catch(e){return null;}
+    overlay.before(canvas);overlay.classList.add('sw-overlay-canvas');
+    const scene=new THREE.Scene(),camera=new THREE.PerspectiveCamera();camera.matrixAutoUpdate=false;camera.matrixWorldAutoUpdate=false;
+    scene.add(new THREE.HemisphereLight(0xf1f6fc,0x444c55,2.1));const light=new THREE.DirectionalLight(0xffffff,2);light.position.set(-3,6,3);scene.add(light);
+    let structure=new THREE.Group(),model=null,key=null,lastW=0,lastH=0,lastDpr=0;scene.add(structure);
+    const parseColour=s=>{const m=String(s).match(/rgba\(([^)]+)\)/);return m?{color:new THREE.Color('rgb('+m[1].split(',').slice(0,3).join(',')+')'),opacity:+m[1].split(',')[3]}:{color:new THREE.Color(s),opacity:1};};
+    function disposeGroup(group){group.traverse(m=>{if(m.geometry)m.geometry.dispose();if(m.material)m.material.dispose();});scene.remove(group);}
+    function rebuild(faces,floor){
+      disposeGroup(structure);structure=new THREE.Group();scene.add(structure);
+      const opaque=new Map(),edges=new Map();
+      for(const f of faces){
+        const opt=parseColour(f.fill),v=f.verts,positions=[];
+        for(let i=1;i<v.length-1;i++)positions.push(...v[0],...v[i],...v[i+1]);
+        if(opt.opacity<1){const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(positions,3));structure.add(new THREE.Mesh(g,new THREE.MeshBasicMaterial({color:opt.color,transparent:true,opacity:opt.opacity,depthWrite:false,side:THREE.DoubleSide})));}
+        else{const id=f.fill,arr=opaque.get(id)||[];arr.push(...positions);opaque.set(id,arr);}
+        if(f.stroke){const id=f.stroke,arr=edges.get(id)||[];for(let i=0;i<v.length;i++)arr.push(...v[i],...v[(i+1)%v.length]);edges.set(id,arr);}
+      }
+      for(const [color,pos] of opaque){const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));structure.add(new THREE.Mesh(g,new THREE.MeshBasicMaterial({color,side:THREE.DoubleSide,polygonOffset:true,polygonOffsetFactor:1,polygonOffsetUnits:1})));}
+      const grid=[];for(let i=-Math.floor(floor);i<=Math.floor(floor);i++)grid.push(i,0,-floor,i,0,floor,-floor,0,i,floor,0,i);edges.set('#405365',grid);
+      for(const [color,pos] of edges){const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));structure.add(new THREE.LineSegments(g,new THREE.LineBasicMaterial({color,transparent:true,opacity:.85})));}
+    }
+    let lost=false;canvas.addEventListener('webglcontextlost',e=>{e.preventDefault();lost=true;overlay.dispatchEvent(new Event('sw-renderer-lost'));});
+    return {get key(){return key;},render(p){if(lost)return false;
+      const {W,H,dpr,scale,yaw,pitch,h,cx,cz,realModel,closed,geometryKey,faces,floor}=p;
+      if(W!==lastW||H!==lastH||dpr!==lastDpr){renderer.setPixelRatio(dpr);renderer.setSize(W,H,false);lastW=W;lastH=H;lastDpr=dpr;}
+      if(key!==geometryKey){rebuild(faces,floor);key=geometryKey;}
+      const selected=closed?null:realModel?.group||null;if(model!==selected){if(model)scene.remove(model);model=selected;if(model)scene.add(model);}if(model){model.position.set(cx,0,cz);}
+      const sy=Math.sin(yaw),cy=Math.cos(yaw),sp=Math.sin(pitch),cp=Math.cos(pitch);
+      // Match the existing projected screen coordinates, including its off-centre vertical origin.
+      camera.matrixWorldInverse.set(-cy,0,sy,0,sp*sy,cp,sp*cy,-cp*h/2,-cp*sy,sp,-cp*cy,-12-sp*h/2,0,0,0,1);
+      camera.matrixWorld.copy(camera.matrixWorldInverse).invert();camera.position.setFromMatrixPosition(camera.matrixWorld);
+      camera.aspect=W/H;camera.fov=2*Math.atan(H/(24*scale))*180/Math.PI;camera.near=.1;camera.far=100;camera.updateProjectionMatrix();camera.projectionMatrix.elements[0]*=-1;camera.projectionMatrix.elements[9]=.02;camera.projectionMatrixInverse.copy(camera.projectionMatrix).invert();
+      renderer.render(scene,camera);return true;
+    },remove(){canvas.remove();overlay.classList.remove('sw-overlay-canvas');renderer.dispose();}};
   };
 })();

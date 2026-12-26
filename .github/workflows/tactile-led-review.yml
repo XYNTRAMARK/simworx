@@ -14,6 +14,10 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - run: python3 .tactile-led-review/build.py build
+      - name: Test full-mesh viewport and quote parity before publishing
+        run: |
+          npm install --prefix /tmp/simworx-browser-test --no-audit --no-fund --save-exact playwright@1.58.2
+          NODE_PATH=/tmp/simworx-browser-test/node_modules node .tactile-model-review/browser-test.cjs led
       - name: Publish new development preview only
         env:
           FTP_HOST: ${{ secrets.FTP_HOST }}

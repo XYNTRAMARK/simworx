@@ -4,25 +4,26 @@ function sw_quote_prepare(array $p):array {
     $modelNames=['light-twin'=>'Light twin cockpit','helicopter'=>'H135 helicopter','fighter'=>'F16 Block 52','airliner'=>'Airbus A320','car'=>'Car / racing cockpit'];
     $projects=['none'=>['No projectors',0],'ust'=>['UST HD - 3 projectors and mounts',3500],'laser'=>['Laser HD - 3 projectors and mounts',9000]];
     $services=['no'=>['No warping service',0],'yes'=>['Screen warping and configuration',2500]];
+    $enclosures=['open'=>['Open screen',0],'full'=>['Fully enclosed projection screen',3000]];
     $email=$p['email']??null;
     if(!is_string($email)||strlen($email)>254||preg_match('/[\r\n]/',$email)||!filter_var($email,FILTER_VALIDATE_EMAIL))throw new InvalidArgumentException('Enter a valid email address.');
     $contact=$p['contact']??null;if(!in_array($contact,['yes','no'],true))throw new InvalidArgumentException('Select your contact preference.');
-    $model=$p['model']??null;$projector=$p['projectors']??null;$warp=$p['warp']??null;
-    if(!is_string($model)||!isset($modelNames[$model])||!is_string($projector)||!isset($projects[$projector])||!is_string($warp)||!isset($services[$warp]))throw new InvalidArgumentException('Choose valid configuration options.');
+    $model=$p['model']??null;$projector=$p['projectors']??null;$warp=$p['warp']??null;$enclosure=$p['enclosure']??null;
+    if(!is_string($model)||!isset($modelNames[$model])||!is_string($projector)||!isset($projects[$projector])||!is_string($warp)||!isset($services[$warp])||!is_string($enclosure)||!isset($enclosures[$enclosure]))throw new InvalidArgumentException('Choose valid configuration options.');
     $numeric=[];foreach(['diameter'=>[2.5,6],'arc'=>[90,240],'top'=>[1,4],'bottom'=>[0,1.8],'cx'=>[-1.2,1.2],'cz'=>[-1.2,1.2]] as $k=>[$min,$max]){
       $value=$p[$k]??null;if(!is_int($value)&&!is_float($value))throw new InvalidArgumentException('Invalid screen dimensions.');
       if(!is_finite((float)$value)||$value<$min-0.000001||$value>$max+0.000001)throw new InvalidArgumentException('Dimensions outside the preview limits.');$numeric[$k]=max($min,min($max,(float)$value));
     }
     extract($numeric);if($top-$bottom<.799999)throw new InvalidArgumentException('The viewable height must be at least 0.8 m.');
     $structure=(int)round(9000*($diameter/3.5)*($arc/180)*(($top-$bottom)/2.4));
-    return ['email'=>$email,'contact'=>$contact,'model'=>$modelNames[$model],'diameter'=>$diameter,'arc'=>$arc,'top'=>$top,'bottom'=>$bottom,'cx'=>$cx,'cz'=>$cz,'area'=>M_PI*$diameter*$arc/360*($top-$bottom),'structure'=>$structure,'projectors'=>$projects[$projector][0],'projectorPrice'=>$projects[$projector][1],'warp'=>$services[$warp][0],'warpPrice'=>$services[$warp][1],'total'=>$structure+$projects[$projector][1]+$services[$warp][1]];
+    return ['email'=>$email,'contact'=>$contact,'model'=>$modelNames[$model],'diameter'=>$diameter,'arc'=>$arc,'top'=>$top,'bottom'=>$bottom,'cx'=>$cx,'cz'=>$cz,'area'=>M_PI*$diameter*$arc/360*($top-$bottom),'structure'=>$structure,'projectors'=>$projects[$projector][0],'projectorPrice'=>$projects[$projector][1],'warp'=>$services[$warp][0],'warpPrice'=>$services[$warp][1],'enclosure'=>$enclosures[$enclosure][0],'enclosurePrice'=>$enclosures[$enclosure][1],'total'=>$structure+$projects[$projector][1]+$services[$warp][1]+$enclosures[$enclosure][1]];
 }
 function sw_quote_text(array $q,string $reference):string {
     $eur=static fn(int $n):string=>'EUR '.number_format($n,0,'.',',');
     return "SIM-WORX FLIGHT SIMULATORS\nPROJECTION SYSTEM - INDICATIVE ESTIMATE\nReference: ".$reference."\n\n".
       "Cockpit reference: ".$q['model']."\nScreen diameter: ".number_format($q['diameter'],1)." m\nScreen arc: ".number_format($q['arc'],0)." degrees\nScreen top / bottom: ".number_format($q['top'],1)." m / ".number_format($q['bottom'],1)." m above floor\nViewable area: ".number_format($q['area'],1)." square metres\nCockpit offsets (left/right, forward/back): ".number_format($q['cx'],1)." m, ".number_format($q['cz'],1)." m\n\n".
-      "Projection screen structure: ".$eur($q['structure'])."\n".$q['projectors'].": ".$eur($q['projectorPrice'])."\n".$q['warp'].": ".$eur($q['warpPrice'])."\n\nEstimated total: ".$eur($q['total'])." (excludes VAT, shipping and installation)\n\n".
-      "This is an indicative development estimate, not a binding quotation. Custom screen structure pricing is illustrative and final pricing and engineering suitability must be confirmed. Cockpit model is a planning reference, not included in the screen price.\nContact preference: ".($q['contact']==='yes'?'Contact me - interested':'Info only - do not contact at this stage')."\n\nSim-Worx | info@sim-worx.com\n";
+      "Projection screen structure: ".$eur($q['structure'])."\n".$q['projectors'].": ".$eur($q['projectorPrice'])."\n".$q['warp'].": ".$eur($q['warpPrice'])."\n".$q['enclosure'].": ".$eur($q['enclosurePrice'])."\n\nEstimated total: ".$eur($q['total'])." (excludes VAT, shipping and installation)\n\n".
+      "This is an indicative development estimate, not a binding quotation. Custom screen structure pricing is illustrative and final pricing and engineering suitability must be confirmed, including enclosure fit. Cockpit model is a planning reference, not included in the screen price.\nContact preference: ".($q['contact']==='yes'?'Contact me - interested':'Info only - do not contact at this stage')."\n\nSim-Worx | info@sim-worx.com\n";
 }
 function sw_quote_deliver(array $q,string $ref,callable $send):array {
     $body=sw_quote_text($q,$ref);

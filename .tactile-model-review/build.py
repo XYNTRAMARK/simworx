@@ -3,7 +3,7 @@ import json,re,sys,hashlib,io,importlib.util,subprocess
 from urllib.request import urlopen,Request
 ROOT=Path('.tactile-model-review')
 OUTPUT=Path('tactile-model-review-output')
-FILENAME='simworx-tactile-cockpit-review-v4.php'
+FILENAME='simworx-tactile-cockpit-review-v5.php'
 TARGET='/htdocs/admin/'+FILENAME
 spec=importlib.util.spec_from_file_location('brand',Path('.visual-brand-review/build.py'))
 brand=importlib.util.module_from_spec(spec);spec.loader.exec_module(brand)

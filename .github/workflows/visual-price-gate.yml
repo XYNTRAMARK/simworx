@@ -1,0 +1,41 @@
+name: Set public visual configurator prices to zero until sizing
+on:
+  push:
+    branches: [preview/visual-configurators-brand-review]
+    paths:
+      - '.visual-price-gate/**'
+      - '.github/workflows/visual-price-gate.yml'
+permissions:
+  contents: read
+concurrency:
+  group: simworx-visual-live-release
+  cancel-in-progress: false
+jobs:
+  patch:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - name: Read and patch only the two active pages
+        env:
+          FTP_HOST: ${{ secrets.FTP_HOST }}
+          FTP_USERNAME: ${{ secrets.FTP_USERNAME }}
+          FTP_PASSWORD: ${{ secrets.FTP_PASSWORD }}
+        run: python3 .visual-price-gate/publish.py prepare
+      - name: Retain exact original pages
+        uses: actions/upload-artifact@v4
+        with:
+          name: public-visual-price-gate-rollback
+          path: ${{ runner.temp }}/simworx-price-gate/rollback/
+          retention-days: 90
+          if-no-files-found: error
+      - name: Test both pages at phone and desktop sizes before deployment
+        run: |
+          npm install --prefix /tmp/simworx-browser-test --no-audit --no-fund --save-exact playwright@1.58.2
+          NODE_PATH=/tmp/simworx-browser-test/node_modules node .visual-price-gate/test.cjs "${{ runner.temp }}/simworx-price-gate/payload" led-screen-configurator.html projection-screen-configurator.html
+      - name: Publish and verify only both public HTML files
+        env:
+          FTP_HOST: ${{ secrets.FTP_HOST }}
+          FTP_USERNAME: ${{ secrets.FTP_USERNAME }}
+          FTP_PASSWORD: ${{ secrets.FTP_PASSWORD }}
+        run: python3 .visual-price-gate/publish.py publish

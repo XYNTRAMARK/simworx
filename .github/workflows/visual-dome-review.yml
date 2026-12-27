@@ -1,0 +1,32 @@
+name: Publish hemispherical LED review only
+on:
+  push:
+    branches: [preview/visual-configurators-brand-review]
+    paths: ['.visual-dome-review/**', '.github/workflows/visual-dome-review.yml']
+permissions:
+  contents: read
+concurrency:
+  group: simworx-visual-live-release
+  cancel-in-progress: false
+jobs:
+  mockup:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build review from currently live LED
+        env:
+          FTP_HOST: ${{ secrets.FTP_HOST }}
+          FTP_USERNAME: ${{ secrets.FTP_USERNAME }}
+          FTP_PASSWORD: ${{ secrets.FTP_PASSWORD }}
+        run: python3 .visual-dome-review/publish.py build
+      - name: Verify phone and desktop controls, spherical geometry and pricing
+        run: |
+          npm install --prefix /tmp/simworx-browser-test --no-audit --no-fund --save-exact playwright@1.58.2
+          NODE_PATH=/tmp/simworx-browser-test/node_modules node .visual-dome-review/test.cjs "${{ runner.temp }}/sw-dome-review/simworx-tactile-led-review-v7.php"
+      - name: Upload review to admin only and verify public pages unchanged
+        env:
+          FTP_HOST: ${{ secrets.FTP_HOST }}
+          FTP_USERNAME: ${{ secrets.FTP_USERNAME }}
+          FTP_PASSWORD: ${{ secrets.FTP_PASSWORD }}
+        run: python3 .visual-dome-review/publish.py publish

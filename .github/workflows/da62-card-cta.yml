@@ -1,0 +1,96 @@
+name: Add DA62 card image call to action
+on:
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/da62-card-cta.yml'
+  workflow_dispatch:
+jobs:
+  update:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 8
+    steps:
+      - name: Patch only the DA62 image link
+        env:
+          FTP_HOST: ${{ secrets.FTP_HOST }}
+          FTP_USERNAME: ${{ secrets.FTP_USERNAME }}
+          FTP_PASSWORD: ${{ secrets.FTP_PASSWORD }}
+        run: |
+          python - <<'PY'
+          import ftplib, io, os, re, time, urllib.request
+          from pathlib import Path
+          from urllib.parse import urlparse
+          host=os.environ['FTP_HOST'].strip()
+          if '://' in host: host=urlparse(host).hostname
+          host=host.rstrip('/')
+          url='https://www.sim-worx.com/'
+          def fetch(name):
+              return urllib.request.urlopen(urllib.request.Request(url+name+'?verify='+str(time.time()),headers={'Cache-Control':'no-cache','User-Agent':'SimworxProductVerification/1.0'}),timeout=30).read()
+          def retry(label,fn):
+              for n in range(3):
+                  try: return fn()
+                  except Exception as e:
+                      print(label, 'attempt',n+1,type(e).__name__,str(e))
+                      if n==2: raise
+                      time.sleep(3)
+          def connect():
+              ftp=ftplib.FTP_TLS(timeout=40)
+              ftp.connect(host)
+              ftp.login(os.environ['FTP_USERNAME'],os.environ['FTP_PASSWORD'])
+              ftp.prot_p()
+              ftp.cwd('/htdocs')
+              return ftp
+          def retrieve(name):
+              ftp=connect()
+              try:
+                  buf=io.BytesIO()
+                  ftp.retrbinary('RETR '+name,buf.write)
+                  return buf.getvalue()
+              finally: ftp.close()
+          def upload(name,data):
+              ftp=connect()
+              try:
+                  ftp.storbinary('STOR '+name,io.BytesIO(data))
+                  buf=io.BytesIO()
+                  ftp.retrbinary('RETR '+name,buf.write)
+                  assert buf.getvalue()==data
+              finally: ftp.close()
+          name='simulators.html'
+          old=retry('Read listing',lambda:retrieve(name))
+          assert retry('Read live listing',lambda:fetch(name))==old
+          cards=re.findall(rb'<article class="sim-product-card">.*?</article>',old,re.S)
+          matches=[c for c in cards if b'<img alt="DA62 simulator"' in c and b'href="/da62.html"' in c]
+          assert len(matches)==1
+          card=matches[0]
+          image=re.search(rb'<a class="sim-product-image" href="/da62.html"[^>]*>.*?</a>',card,re.S)
+          assert image
+          button=b'<span class="da62-image-cta" style="position:absolute;right:12px;bottom:12px;z-index:3;display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:10px 15px;background:#ffbf00;color:#0a1014;font-size:13px;font-weight:850;letter-spacing:.025em;line-height:1.2;text-transform:uppercase;border-radius:4px;box-shadow:0 3px 12px rgba(0,0,0,.4);white-space:nowrap">View DA62 details &#8594;</span>'
+          if b'da62-image-cta' in card:
+              assert button in card
+              print('DA62 CTA already deployed')
+          else:
+              before=image.group()
+              after=before.replace(b'</a>',button+b'</a>',1)
+              updated=card.replace(before,after,1)
+              data=old.replace(card,updated,1)
+              assert data.replace(updated,card,1)==old
+              assert data.count(b'da62-image-cta')==1
+              Path('backup').mkdir(exist_ok=True)
+              Path('backup/simulators-before.html').write_bytes(old)
+              assert retry('Check destination',lambda:fetch('da62.html'))
+              assert retry('Recheck listing',lambda:retrieve(name))==old
+              try:
+                  retry('Upload targeted patch',lambda:upload(name,data))
+                  assert retry('Verify live listing',lambda:fetch(name))==data
+              except Exception:
+                  retry('Restore original listing',lambda:upload(name,old))
+                  raise
+              print('DA62 image CTA verified; all unrelated HTML unchanged')
+          PY
+      - name: Retain original listing
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: simulator-listing-before-da62-cta
+          path: backup/simulators-before.html
+          if-no-files-found: ignore

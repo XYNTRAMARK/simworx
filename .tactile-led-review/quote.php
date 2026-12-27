@@ -23,6 +23,8 @@ function sw_quote_prepare(array $p):array {
       if(!is_finite((float)$value)||$value<$min-0.000001||$value>$max+0.000001)throw new InvalidArgumentException('Dimensions outside the preview limits.');$numeric[$k]=max($min,min($max,(float)$value));
     }
     extract($numeric);if($top-$bottom<.799999)throw new InvalidArgumentException('The viewable height must be at least 0.8 m.');
+    $recommendedMinimum=['p2.5'=>4.0,'p2'=>3.4,'p1.86'=>3.0,'p1.538'=>2.4,'p1.25'=>2.0,'p0.9'=>1.6];
+    if($diameter+1e-8<$recommendedMinimum[$pitch])throw new InvalidArgumentException('Choose a pixel pitch recommended for the selected screen diameter.');
     $base=sw_led_layout('p2.5',$diameter,$arc,$top-$bottom);$actual=sw_led_layout($pitch,$diameter,$arc,$top-$bottom);
     $spareCount=(int)ceil($actual['count']*$percent/100-1e-9);$sparePrice=$custom?null:round($spareCount*$pitches[$pitch]['spareUnit'],2);
     return ['controller'=>$controllerChoice['label'],'controllerPrice'=>$controllerChoice['price'],'controllerProvisional'=>$controllerChoice['provisional'],'warranty'=>$warrantyChoice['label'],'warrantyPrice'=>$warrantyChoice['price'],'warrantyProvisional'=>$warrantyChoice['provisional'],'spareCount'=>$spareCount,'sparePercent'=>$percent,'sparePrice'=>$sparePrice,'email'=>$email,'contact'=>$contact,'model'=>$modelNames[$model],'diameter'=>$diameter,'arc'=>$arc,'top'=>$top,'bottom'=>$bottom,'cx'=>$cx,'cz'=>$cz,'actual'=>$actual,'structure'=>$base['price'],'pitch'=>$pitches[$pitch]['label'],'modifier'=>round($actual['price']-$base['price'],2),'service'=>$services[$service]['label'],'servicePrice'=>$services[$service]['price'],'total'=>round($actual['price']+$services[$service]['price']+$controllerChoice['price']+$warrantyChoice['price']+($sparePrice??0),2)];

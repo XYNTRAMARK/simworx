@@ -3,7 +3,7 @@ import json,re,sys,hashlib,io,importlib.util,subprocess
 from urllib.request import urlopen,Request
 ROOT=Path('.tactile-led-review')
 OUTPUT=Path('tactile-led-review-output')
-FILENAME='simworx-tactile-led-review-v5.php'
+FILENAME='simworx-tactile-led-review-v6.php'
 TARGET='/htdocs/admin/'+FILENAME
 spec=importlib.util.spec_from_file_location('brand',Path('.visual-brand-review/build.py'))
 brand=importlib.util.module_from_spec(spec);spec.loader.exec_module(brand)
@@ -22,6 +22,14 @@ def build():
     payload=json.dumps({'modules':models,'references':data['reference']['simulatorReferences']},separators=(',',':')).replace('</','<\\/')
     html='<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="<?php echo (($_GET["desktop"]??"")==="1")?"width=1280":"width=device-width, initial-scale=1, viewport-fit=cover"; ?>"><meta name="robots" content="noindex,nofollow,noarchive"><title>Sim-Worx Tactile LED Review</title><style>body{margin:0;background:#101820;font-family:Arial,sans-serif}</style></head><body><script id="sw-mesh-data" type="application/json">'+payload+'</script><script>'+ (ROOT/'loader.js').read_text()+'</script>'+ (ROOT/'tactile.html').read_text()+'</body></html>'
     OUTPUT.mkdir(exist_ok=True);(OUTPUT/FILENAME).write_text((ROOT/'quote.php').read_text()+html)
+    # The existing shared browser test uses the V5 name. Provide a local CI-only alias; only V6 is published.
+    (OUTPUT/'simworx-tactile-led-review-v5.php').write_bytes((OUTPUT/FILENAME).read_bytes())
+    # Verify the same browser-side eligibility thresholds and fallback at each diameter.
+    source=(ROOT/'tactile.html').read_text()
+    eligibility=re.search(r'const minRecommendedDiameter=.*?\n    function lowestRecommendedPitch\(diameter\)\{[^\n]*\}',source,re.S)
+    if not eligibility: raise ValueError('Missing pitch eligibility functions')
+    test=eligibility.group(0)+"\nconst assert=require('node:assert/strict'); for(const [id,d] of Object.entries(minRecommendedDiameter)){assert.equal(pitchAvailable(id,d),true);assert.equal(pitchAvailable(id,d-.01),false);} assert.equal(lowestRecommendedPitch(3.5),'p2');assert.equal(lowestRecommendedPitch(3.0),'p1.86');assert.equal(lowestRecommendedPitch(2.5),'p1.538');assert.equal(lowestRecommendedPitch(4),'p2.5');console.log('PASS recommended pitch boundaries and automatic fallback');"
+    subprocess.run(['node','-e',test],check=True)
     subprocess.run(['php','-l',str(OUTPUT/FILENAME)],check=True)
     subprocess.run(['php',str(ROOT/'quote-test.php')],check=True)
     # Verify each original mesh factory in Node using precisely preserved source.

@@ -17,4 +17,8 @@ $q=sw_quote_prepare(array_replace($base,['spares'=>'custom','customSpares'=>7]))
 eq($q['spareCount'],18,'Custom spares');eq($q['sparePrice'],null,'Custom spares POA');eq($q['total'],32793.51,'Priced subtotal');
 try{sw_quote_prepare(array_replace($base,['spares'=>'custom','customSpares'=>101]));throw new RuntimeException('Invalid custom spares accepted');}catch(InvalidArgumentException $e){}
 if(!str_contains(sw_quote_text($q,'TEST'),'Priced subtotal'))throw new RuntimeException('Missing POA quote notice');
+foreach(['p2.5'=>4.0,'p2'=>3.4,'p1.86'=>3.0] as $pitch=>$minimum){
+    $at=sw_quote_prepare(array_replace($base,['diameter'=>$minimum,'pitch'=>$pitch]));
+    try{sw_quote_prepare(array_replace($base,['diameter'=>$minimum-.01,'pitch'=>$pitch]));throw new RuntimeException('Below recommended diameter accepted: '.$pitch);}catch(InvalidArgumentException $e){if(!str_contains($e->getMessage(),'recommended'))throw $e;}
+}
 echo "PASS: structure and package totals; info-only sends only to visitor; opt-in sends visitor plus sales; invalid inputs rejected.\n";

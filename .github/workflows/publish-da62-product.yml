@@ -1,0 +1,106 @@
+name: Publish approved DA62 product
+on:
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/publish-da62-product.yml'
+  workflow_dispatch:
+jobs:
+  publish:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - name: Publish only DA62 and link its current simulator card
+        env:
+          FTP_HOST: ${{ secrets.FTP_HOST }}
+          FTP_USERNAME: ${{ secrets.FTP_USERNAME }}
+          FTP_PASSWORD: ${{ secrets.FTP_PASSWORD }}
+        run: |
+          python - <<'PY'
+          import ftplib, io, os, re, time, urllib.request, hashlib
+          from pathlib import Path
+          from urllib.parse import urlparse
+          host=os.environ['FTP_HOST'].strip()
+          if '://' in host: host=urlparse(host).hostname
+          host=host.rstrip('/')
+          url='https://www.sim-worx.com/'
+          def fetch(name):
+              return urllib.request.urlopen(urllib.request.Request(url+name+'?verify='+str(time.time()),headers={'User-Agent':'SimworxProductVerification/1.0','Cache-Control':'no-cache'}),timeout=30).read()
+          def retry(label,fn):
+              for n in range(3):
+                  try: return fn()
+                  except Exception as e:
+                      print(label, 'attempt',n+1,type(e).__name__,str(e))
+                      if n==2: raise
+                      time.sleep(3)
+          def connect():
+              ftp=ftplib.FTP_TLS(timeout=40)
+              ftp.connect(host)
+              ftp.login(os.environ['FTP_USERNAME'],os.environ['FTP_PASSWORD'])
+              ftp.prot_p()
+              ftp.cwd('/htdocs')
+              return ftp
+          def retrieve(name):
+              ftp=connect()
+              try:
+                  buf=io.BytesIO()
+                  ftp.retrbinary('RETR '+name,buf.write)
+                  return buf.getvalue()
+              finally: ftp.close()
+          def upload(name,data):
+              ftp=connect()
+              try:
+                  ftp.storbinary('STOR '+name,io.BytesIO(data))
+                  buf=io.BytesIO()
+                  ftp.retrbinary('RETR '+name,buf.write)
+                  assert buf.getvalue()==data, 'FTP readback differs'
+              finally: ftp.close()
+          old=retry('Read listing',lambda:retrieve('simulators.html'))
+          live=retry('Check listing',lambda:fetch('simulators.html'))
+          assert old==live, 'Live listing differs from FTP source; refusing to overwrite'
+          header=re.search(rb'<header class="global-header">.*?</header>',old,re.S)
+          assert header and b'swx-mobile-shell' in header.group(), 'Current header missing'
+          src=Path('.da62-preview/page.html').read_bytes()
+          assert src.count(b'<!-- SWX_LIVE_HEADER -->')==1
+          assert src.count(b'<meta name="robots" content="noindex,nofollow">')==1
+          product=src.replace(b'<!-- SWX_LIVE_HEADER -->',header.group()).replace(b'<meta name="robots" content="noindex,nofollow">',b'<link rel="canonical" href="https://www.sim-worx.com/da62.html">')
+          assert b'QTG Pro' in product and b'hero-with-gallery' in product and b'noindex' not in product
+          cards=re.findall(rb'<article class="sim-product-card">.*?</article>',old,re.S)
+          matches=[c for c in cards if b'<h3>DA62</h3>' in c or b'<h3><a href="/da62.html"' in c]
+          assert len(matches)==1, 'Expected exactly one DA62 product card'
+          card=matches[0]
+          image=re.search(rb'<div class="sim-product-image">(.*?)</div>',card,re.S)
+          if b'href="/da62.html"' in card:
+              assert b'class="sim-product-image"' in card
+              new=old
+          else:
+              assert image and b'alt="DA62 simulator"' in image.group(), 'Unexpected DA62 image markup'
+              image_link=b'<a class="sim-product-image" href="/da62.html" aria-label="View Diamond DA62 simulator" style="display:block;color:inherit;text-decoration:none;cursor:pointer">'+image.group(1)+b'</a>'
+              revised=card.replace(image.group(),image_link).replace(b'<h3>DA62</h3>',b'<h3><a href="/da62.html" style="color:inherit;text-decoration:none">DA62</a></h3>')
+              assert revised.count(b'href="/da62.html"')==2
+              new=old.replace(card,revised,1)
+              assert new.replace(revised,card,1)==old, 'Changes outside DA62 card detected'
+          Path('da62-publish-backup').mkdir(exist_ok=True)
+          Path('da62-publish-backup/simulators-before.html').write_bytes(old)
+          retry('Upload DA62',lambda:upload('da62.html',product))
+          assert retry('Verify DA62 HTTP',lambda:fetch('da62.html'))==product
+          print('DA62 product deployed and HTTP verified')
+          if new!=old:
+              assert retry('Recheck listing',lambda:retrieve('simulators.html'))==old, 'Listing changed concurrently; refusing overwrite'
+              try:
+                  retry('Upload targeted simulator card',lambda:upload('simulators.html',new))
+                  assert retry('Verify listing HTTP',lambda:fetch('simulators.html'))==new
+              except Exception:
+                  retry('Restore original listing',lambda:upload('simulators.html',old))
+                  raise
+          print('DA62 listing verified, all unrelated HTML preserved')
+          assert b'href="/da62.html"' in retry('Final verify',lambda:fetch('simulators.html'))
+          PY
+      - name: Retain original simulator listing
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: simulator-listing-before-da62
+          path: da62-publish-backup/simulators-before.html
+          if-no-files-found: ignore

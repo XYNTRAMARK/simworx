@@ -1,0 +1,35 @@
+name: Secure website quote register and mail copies
+on:
+  push:
+    branches: [preview/visual-configurators-brand-review]
+    paths: ['.quote-capture/**', '.github/workflows/website-quote-register.yml']
+permissions:
+  contents: read
+concurrency:
+  group: simworx-visual-live-release
+  cancel-in-progress: false
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build from live sources and validate private journal and both contact modes
+        env:
+          FTP_HOST: ${{ secrets.FTP_HOST }}
+          FTP_USERNAME: ${{ secrets.FTP_USERNAME }}
+          FTP_PASSWORD: ${{ secrets.FTP_PASSWORD }}
+        run: python3 .quote-capture/publish.py prepare
+      - name: Save rollback for existing pages and backends
+        uses: actions/upload-artifact@v4
+        with:
+          name: quote-register-rollback
+          path: ${{ runner.temp }}/swqr-deploy/rollback/
+          retention-days: 90
+          if-no-files-found: error
+      - name: Deploy and verify public forms and locked staff register
+        env:
+          FTP_HOST: ${{ secrets.FTP_HOST }}
+          FTP_USERNAME: ${{ secrets.FTP_USERNAME }}
+          FTP_PASSWORD: ${{ secrets.FTP_PASSWORD }}
+        run: python3 .quote-capture/publish.py publish

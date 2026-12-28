@@ -1,0 +1,92 @@
+name: Update DA62 news Level 2 headline
+on:
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/jetpro-level2-headline.yml'
+  workflow_dispatch:
+jobs:
+  publish:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 8
+    steps:
+      - name: Update article title and qualification target only
+        env:
+          FTP_HOST: ${{ secrets.FTP_HOST }}
+          FTP_USERNAME: ${{ secrets.FTP_USERNAME }}
+          FTP_PASSWORD: ${{ secrets.FTP_PASSWORD }}
+        run: |
+          python - <<'PY'
+          import ftplib, io, os, re, time, urllib.request
+          from pathlib import Path
+          from urllib.parse import urlparse
+          host=os.environ['FTP_HOST'].strip()
+          if '://' in host: host=urlparse(host).hostname
+          host=host.rstrip('/')
+          name='news-da62-alberta.html'
+          url='https://www.sim-worx.com/'+name
+          def fetch():
+              return urllib.request.urlopen(urllib.request.Request(url+'?verify='+str(time.time()),headers={'Cache-Control':'no-cache','User-Agent':'SimworxNewsVerification/1.0'}),timeout=30).read()
+          def retry(label,fn):
+              for n in range(3):
+                  try: return fn()
+                  except Exception as e:
+                      print(label, 'attempt',n+1,type(e).__name__,str(e))
+                      if n==2: raise
+                      time.sleep(3)
+          def connect():
+              ftp=ftplib.FTP_TLS(timeout=40)
+              ftp.connect(host)
+              ftp.login(os.environ['FTP_USERNAME'],os.environ['FTP_PASSWORD'])
+              ftp.prot_p()
+              ftp.cwd('/htdocs')
+              return ftp
+          def retrieve():
+              ftp=connect()
+              try:
+                  buf=io.BytesIO()
+                  ftp.retrbinary('RETR '+name,buf.write)
+                  return buf.getvalue()
+              finally: ftp.close()
+          def upload(data):
+              ftp=connect()
+              try:
+                  ftp.storbinary('STOR '+name,io.BytesIO(data))
+                  buf=io.BytesIO()
+                  ftp.retrbinary('RETR '+name,buf.write)
+                  assert buf.getvalue()==data
+              finally: ftp.close()
+          old=retry('Read original',retrieve)
+          assert retry('Read live',fetch)==old
+          s=old.decode('utf-8')
+          headline="DA62 for JetPro Flight Training – targeting Transport Canada Level 2"
+          badge="<div class=\"da62-qualification-target\" style=\"max-width:710px;margin:0 auto 25px;padding:15px 18px;border:1px solid #d5dce3;border-left:5px solid #ffbf00;border-radius:5px;background:#fff;color:#101820;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px 16px\"><div><div style=\"font-size:11px;font-weight:800;letter-spacing:.09em;text-transform:uppercase;color:#6b5300\">Qualification target</div><div style=\"font-size:18px;font-weight:800;line-height:1.3;margin-top:4px\">Transport Canada · Level 2 Flight Training Device</div></div><span style=\"font-size:12px;color:#465566;font-weight:650\">Evaluation pending</span></div>"
+          previous='Our DA62 simulator heads to JetPro Flight Training'
+          if badge not in s:
+              assert s.count(previous)==3
+              s=s.replace(previous,headline)
+              partner=re.search(r'<a class="jetpro-partner-link"[^>]*>.*?</a>',s,re.S)
+              assert partner and 'jetpro-flight-training-logo.png' in partner.group()
+              s=s.replace(partner.group(),partner.group()+badge,1)
+          data=s.encode('utf-8')
+          assert 'Established expertise. A new Canadian milestone.' in s and 'Evaluation pending' in s
+          assert s.count('da62-qualification-target')==1
+          if data!=old:
+              Path('backup').mkdir(exist_ok=True)
+              Path('backup',name).write_bytes(old)
+              assert retry('Recheck article',retrieve)==old
+              try:
+                  retry('Upload article',lambda:upload(data))
+                  assert retry('Verify live article',fetch)==data
+              except Exception:
+                  retry('Restore original',lambda:upload(old))
+                  raise
+          print('LIVE VERIFIED:',url)
+          PY
+      - name: Retain original article
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: jetpro-level2-before-title
+          path: backup/
+          if-no-files-found: ignore

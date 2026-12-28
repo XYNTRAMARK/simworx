@@ -1,0 +1,89 @@
+name: Publish revised JetPro DA62 article
+on:
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/jetpro-article-revision.yml'
+  workflow_dispatch:
+jobs:
+  publish:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 8
+    steps:
+      - name: Replace approved article body only
+        env:
+          FTP_HOST: ${{ secrets.FTP_HOST }}
+          FTP_USERNAME: ${{ secrets.FTP_USERNAME }}
+          FTP_PASSWORD: ${{ secrets.FTP_PASSWORD }}
+        run: |
+          python - <<'PY'
+          import ftplib, io, os, re, time, urllib.request
+          from pathlib import Path
+          from urllib.parse import urlparse
+          host=os.environ['FTP_HOST'].strip()
+          if '://' in host: host=urlparse(host).hostname
+          host=host.rstrip('/')
+          name='news-da62-alberta.html'
+          url='https://www.sim-worx.com/'+name
+          def fetch():
+              return urllib.request.urlopen(urllib.request.Request(url+'?verify='+str(time.time()),headers={'Cache-Control':'no-cache','User-Agent':'SimworxNewsVerification/1.0'}),timeout=30).read()
+          def retry(label,fn):
+              for n in range(3):
+                  try: return fn()
+                  except Exception as e:
+                      print(label, 'attempt',n+1,type(e).__name__,str(e))
+                      if n==2: raise
+                      time.sleep(3)
+          def connect():
+              ftp=ftplib.FTP_TLS(timeout=40)
+              ftp.connect(host)
+              ftp.login(os.environ['FTP_USERNAME'],os.environ['FTP_PASSWORD'])
+              ftp.prot_p()
+              ftp.cwd('/htdocs')
+              return ftp
+          def retrieve():
+              ftp=connect()
+              try:
+                  buf=io.BytesIO()
+                  ftp.retrbinary('RETR '+name,buf.write)
+                  return buf.getvalue()
+              finally: ftp.close()
+          def upload(data):
+              ftp=connect()
+              try:
+                  ftp.storbinary('STOR '+name,io.BytesIO(data))
+                  buf=io.BytesIO()
+                  ftp.retrbinary('RETR '+name,buf.write)
+                  assert buf.getvalue()==data
+              finally: ftp.close()
+          old=retry('Read current article',retrieve)
+          assert retry('Read live article',fetch)==old
+          newbody="<h2>Understanding the aircraft. Understanding the customer.</h2><p>Developing a professional flight training device starts with understanding the customer's training objectives, operational environment and the aircraft itself.</p><p>For JetPro Flight Training, our objective is to deliver a highly authentic DA62 simulation environment that complements their existing aircraft fleet and approach to professional pilot training.</p><h2>Engineering fidelity into every detail</h2><p>At SIMWORX, our in-house engineering and software development teams bring together extensive aircraft knowledge, research, precision manufacturing and the latest simulation technologies.</p><p>From cockpit geometry, avionics functionality and switch positioning to active control loading and aircraft handling characteristics, attention to detail is fundamental to our design philosophy.</p><p>We go beyond simply replicating the physical cockpit. We refine and develop the underlying flight model to ensure that the simulator responds as closely as possible to the aircraft it represents.</p><h2>Intelligent technology. Measurable performance.</h2><p>Our commitment to fidelity has led to the development of <strong>QTG Pro</strong>, our own AI-assisted simulator qualification and performance analysis software.</p><p>By combining aircraft reference data, automated test procedures and detailed performance analysis, QTG Pro supports our engineers in identifying discrepancies, refining flight models and producing traceable qualification evidence.</p><p>This brings aircraft research, engineering, software development and performance validation together within a single development process.</p><h2>Established expertise. A new Canadian milestone.</h2><p>SIMWORX is no stranger to simulator certification, having already successfully delivered A320 simulation systems that have achieved qualification in both Europe and the United States.</p><p>The JetPro Flight Training DA62 project represents the next step in our international development as we prepare our first Canadian installation for evaluation as a Transport Canada Level 2 Flight Training Device (FTD).</p><p>Combining our established certification experience with in-house engineering, advanced simulation technologies and our own AI-assisted software, we continue to push the boundaries of aircraft fidelity and professional training capability.</p><p>Our ambition is not simply to manufacture simulators, but to be a trusted technology and engineering partner to professional aviation training organisations worldwide.</p>".encode('utf-8')
+          if newbody in old:
+              print('New article already published')
+          else:
+              start=old.index(b'<p>JetPro Flight Training already operates the Diamond DA62')
+              end=old.index(b'<div class="enquire">',start)
+              replaced=old[start:end]
+              assert b'From twin-engine flying to jet training' in replaced and b'Our first Canadian installation for Level 2 qualification' in replaced
+              result=old[:start]+newbody+old[end:]
+              assert result.replace(newbody,replaced,1)==old
+              assert b'jetpro-partner-link' in result and b'jetpro-flight-training-logo.png' in result
+              Path('backup').mkdir(exist_ok=True)
+              Path('backup',name).write_bytes(old)
+              assert retry('Recheck article',retrieve)==old
+              try:
+                  retry('Upload revised article',lambda:upload(result))
+                  assert retry('Verify live article',fetch)==result
+              except Exception:
+                  retry('Restore original article',lambda:upload(old))
+                  raise
+              print('LIVE VERIFIED:',url,'Only approved article body changed.')
+          PY
+      - name: Retain original article
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: jetpro-article-before-revision
+          path: backup/
+          if-no-files-found: ignore

@@ -1,0 +1,107 @@
+name: Clarify cockpit configurator starting price
+on:
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/cockpit-configure-from-zero.yml'
+  workflow_dispatch:
+jobs:
+  publish:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - name: Patch all four existing cockpit product pages only
+        env:
+          FTP_HOST: ${{ secrets.FTP_HOST }}
+          FTP_USERNAME: ${{ secrets.FTP_USERNAME }}
+          FTP_PASSWORD: ${{ secrets.FTP_PASSWORD }}
+        run: |
+          python - <<'PY'
+          import ftplib, io, os, re, time, urllib.request
+          from pathlib import Path
+          from urllib.parse import urlparse
+          host=os.environ['FTP_HOST'].strip()
+          if '://' in host: host=urlparse(host).hostname
+          host=host.rstrip('/')
+          url='https://www.sim-worx.com/'
+          names=['a320-single-seat.html','a320-full-cockpit.html','a320-supershort.html','f16-frames.html']
+          banner="<div class=\"build-start-guide\" id=\"build-start-guide\"><div class=\"build-start-copy\"><strong>Build your own cockpit</strong><span>Start with €0. Choose the components you want below and watch your price update as you build.</span></div><a class=\"build-start-button\" href=\"#configure-options\">Choose your options <span aria-hidden=\"true\">↓</span></a></div>".encode('utf-8')
+          css="<style id=\"swx-build-start-guide-style\">\n.build-start-guide{width:min(1200px,93%);margin:0 auto 16px;display:flex;align-items:center;justify-content:space-between;gap:14px;padding:13px 15px;background:#fff2c7;color:#111d2b;border:1px solid #e7b000;border-left:5px solid #ffbf00;border-radius:6px;box-shadow:0 2px 6px #111d2b0c}\n.build-start-copy{display:flex;flex-direction:column;gap:3px;min-width:0}.build-start-copy strong{font-size:17px;font-weight:800;line-height:1.25}.build-start-copy span{font-size:13px;line-height:1.4;color:#344457}\n.build-start-button{display:inline-flex;align-items:center;justify-content:center;gap:10px;min-height:44px;padding:10px 15px;background:#ffbf00;color:#111d2b;border:1px solid #d5a000;border-radius:4px;text-decoration:none;font-size:14px;font-weight:800;white-space:nowrap;flex-shrink:0}.build-start-button:hover{background:#ffcf42}.build-start-button:focus-visible{outline:3px solid #111d2b;outline-offset:3px}.build-start-button span{font-size:20px;line-height:1}\n#configure-options{scroll-margin-top:115px}#configure-options:focus-visible{outline:2px solid #ffbf00;outline-offset:4px}\n@media(max-width:850px){.build-start-guide{align-items:stretch;flex-direction:column;gap:10px;padding:12px 14px;margin-bottom:12px}.build-start-button{width:100%;min-height:44px}.build-start-copy strong{font-size:16px}.build-start-copy span{font-size:13px}#configure-options{scroll-margin-top:calc(55dvh + 82px)}}\n@media(max-height:520px) and (min-width:560px){#configure-options{scroll-margin-top:85px}}\n</style>".encode('utf-8')
+          js="<script id=\"swx-build-start-guide-script\">(function(){var link=document.querySelector('.build-start-button'),section=document.getElementById('configure-options');if(!link||!section)return;link.addEventListener('click',function(e){e.preventDefault();section.scrollIntoView({block:'start',behavior:window.matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'});section.focus({preventScroll:true});});})();</script>".encode('utf-8')
+          def fetch(name):
+              return urllib.request.urlopen(urllib.request.Request(url+name+'?verify='+str(time.time()),headers={'Cache-Control':'no-cache','User-Agent':'SimworxProductVerification/1.0'}),timeout=30).read()
+          def retry(label,fn):
+              for n in range(3):
+                  try: return fn()
+                  except Exception as e:
+                      print(label, 'attempt',n+1,type(e).__name__,str(e))
+                      if n==2: raise
+                      time.sleep(3)
+          def connect():
+              ftp=ftplib.FTP_TLS(timeout=40)
+              ftp.connect(host)
+              ftp.login(os.environ['FTP_USERNAME'],os.environ['FTP_PASSWORD'])
+              ftp.prot_p()
+              ftp.cwd('/htdocs')
+              return ftp
+          def retrieve(name):
+              ftp=connect()
+              try:
+                  buf=io.BytesIO()
+                  ftp.retrbinary('RETR '+name,buf.write)
+                  return buf.getvalue()
+              finally: ftp.close()
+          def upload(name,data):
+              ftp=connect()
+              try:
+                  ftp.storbinary('STOR '+name,io.BytesIO(data))
+                  buf=io.BytesIO()
+                  ftp.retrbinary('RETR '+name,buf.write)
+                  assert buf.getvalue()==data
+              finally: ftp.close()
+          before={n:retry('Read '+n,lambda n=n:retrieve(n)) for n in names}
+          updated={}
+          Path('backup').mkdir(exist_ok=True)
+          for n,old in before.items():
+              assert retry('Verify current '+n,lambda n=n:fetch(n))==old
+              Path('backup',n).write_bytes(old)
+              if b'id="build-start-guide"' in old:
+                  updated[n]=old
+                  continue
+              price=re.search(rb'<div class=starting><small>[^<]+</small><b>[^<]+</b><div class=muted>Excl\. VAT &amp; delivery</div></div>',old)
+              assert price and len(re.findall(rb'<div class=starting>',old))==1, 'Unexpected intro layout: '+n
+              assert b'<strong id=sum>\xe2\x82\xac0</strong>' in old and b'<span id=count>0 items</span>' in old
+              data=old.replace(price.group(),b'',1)
+              assert data.count(b'</section>\n<div class=bar>')==1
+              data=data.replace(b'</section>\n<div class=bar>',b'</section>\n'+banner+b'\n<div class=bar>',1)
+              assert data.count(b'<div class=chooserTitle>')==1
+              data=data.replace(b'<div class=chooserTitle>',b'<div class=chooserTitle id="configure-options" tabindex="-1">',1)
+              data=data.replace(b'<h2>Choose your components</h2><p>Prices exclude VAT and delivery. Select again to remove.</p>',b'<h2>Choose your components</h2><p>Select the parts you want. Your subtotal updates instantly. Select again to remove. Prices exclude VAT and delivery.</p>',1)
+              data=data.replace(b'</head>',css+b'</head>',1).replace(b'</body>',js+b'</body>',1)
+              assert data.count(b'id="build-start-guide"')==1 and b'<strong id=sum>\xe2\x82\xac0</strong>' in data and b'Checkout &nbsp; \xe2\x86\x92' in data
+              assert re.findall(rb'<script src="assets/js/swx-fr-[^"]+"',old)==re.findall(rb'<script src="assets/js/swx-fr-[^"]+"',data)
+              assert b'<div class=starting>' not in data
+              updated[n]=data
+          for n in names:
+              assert retry('Recheck '+n,lambda n=n:retrieve(n))==before[n], 'Concurrent change: '+n
+          touched=[]
+          try:
+              for n in names:
+                  if updated[n]!=before[n]:
+                      touched.append(n)
+                      retry('Upload '+n,lambda n=n:upload(n,updated[n]))
+                  assert retry('Live verify '+n,lambda n=n:fetch(n))==updated[n]
+                  print('LIVE VERIFIED:',n)
+          except Exception:
+              for n in touched:
+                  retry('Restore '+n,lambda n=n:upload(n,before[n]))
+              raise
+          print('All four configurators updated with no change to components, pricing scripts, models, photos or checkout.')
+          PY
+      - name: Retain original four pages
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: cockpit-pages-before-zero-price
+          path: backup/
+          if-no-files-found: ignore
